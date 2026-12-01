@@ -34,8 +34,10 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
 - A domain that outgrows a handful of services gets one facade module as its only
   entry point; other domains call the facade, never its internals. Where the
   repo uses packwerk, declare and enforce the boundary there.
-- Automation is a rake task or a `bin/` script (the Rails counterpart of
-  `workflows/bb-over-shell`). No loose shell scripts.
+- Build, lint, test and deploy automation follows `workflows/bb-over-shell`
+  (740): `bb.edn` tasks that invoke the Rails commands (`bin/rails test`,
+  `bundle exec rubocop`). A rake task holds an application operation (data
+  maintenance, scheduled work) and calls one service. No loose shell scripts.
 
 ## Ruby idioms
 
@@ -149,8 +151,10 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
   inherit from `StandardError`, with one base class per domain.
 - Never ignore the return value of `save`, `update` or `destroy`: check it and
   return a failure. Inside a multi-write transaction use the bang forms so a
-  failed write rolls back, and convert `ActiveRecord::RecordInvalid` to a
-  failure in the method that opened the transaction.
+  failed write rolls back, and convert `ActiveRecord::RecordInvalid`,
+  `ActiveRecord::RecordNotSaved` and `ActiveRecord::RecordNotDestroyed` to a
+  failure in the method that opened the transaction. The `rescue` sits outside
+  the `transaction` block, so the rollback completes first.
 - No exceptions for control flow.
 
 ## Jobs
@@ -160,6 +164,9 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
 - Jobs are idempotent: a second run with the same arguments changes nothing.
 - Arguments are records, ids and small scalars. No large payloads, no unsaved
   objects.
+- A record change and the enqueue that depends on it commit together: enqueue
+  inside the same transaction on a queue stored in the same database, or write
+  an outbox row. Never mark work done before the job that does it is durably queued.
 
 ## Migrations
 
@@ -196,7 +203,8 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
 ## Linting
 
 - CI and pre-commit run RuboCop (with `rubocop-rails` and
-  `rubocop-performance`), Brakeman, `bundler-audit`, and the test suite.
+  `rubocop-performance`), Brakeman, `bundler-audit`, and the test suite, each
+  through a `bb` task (740).
 - No inline `rubocop:disable` without a WHY comment on the same line.
 
 ## Anti-patterns
@@ -219,16 +227,12 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
   Good — service returns a result, controller branches on the predicate:
 
   ```ruby
-  # app/services/invoices/mark_sent.rb
+  # app/services/invoices/void.rb
   module Invoices
-    class MarkSent
+    class Void
       # ---------------------------------------------------------------- Layer 0
-      def initialize(mailer: InvoiceMailer)
-        @mailer = mailer
-      end
-
-      private def already_sent(invoice)
-        Result.failure(:conflict, I18n.t("system.invoices.already_sent"), { invoice_id: invoice.id })
+      private def already_void(invoice)
+        Result.failure(:conflict, I18n.t("system.invoices.already_void"), { invoice_id: invoice.id })
       end
 
       private def not_saved(invoice)
@@ -237,22 +241,21 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
 
       # ---------------------------------------------------------------- Layer 1
       def call(invoice)
-        return already_sent(invoice) if invoice.sent?
-        return not_saved(invoice) unless invoice.update(sent_at: Time.current)
+        return already_void(invoice) if invoice.void?
+        return not_saved(invoice) unless invoice.update(voided_at: Time.current)
 
-        @mailer.sent(invoice).deliver_later
         Result.success(invoice)
       end
     end
   end
 
   # app/controllers/invoices_controller.rb
-  def mark_sent
-    result = Invoices::MarkSent.new.call(@invoice)
+  def void
+    result = Invoices::Void.new.call(@invoice)
     if result.succeeded?
-      redirect_to @invoice, notice: t(".sent")
+      redirect_to @invoice, notice: t(".voided")
     else
-      redirect_to @invoice, alert: t(".not_sent")
+      redirect_to @invoice, alert: t(".not_voided")
     end
   end
   ```
@@ -260,18 +263,17 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
 
 <example type="invalid">
   ```ruby
-  # BAD — business rule, side effect, literal prose and a swallowing rescue in the controller
-  def mark_sent
-    @invoice.update!(sent_at: Time.current)
-    InvoiceMailer.sent(@invoice).deliver_later
-    redirect_to @invoice, notice: "Invoice sent"
+  # BAD — business rule, literal prose and a swallowing rescue in the controller
+  def void
+    @invoice.update!(voided_at: Time.current)
+    redirect_to @invoice, notice: "Invoice voided"
   rescue => e
     redirect_to @invoice, alert: e.message
   end
 
   # BAD — callback reaches outside the record
   class Invoice < ApplicationRecord
-    after_save { InvoiceMailer.sent(self).deliver_later if saved_change_to_sent_at? }
+    after_save { InvoiceMailer.voided(self).deliver_later if saved_change_to_voided_at? }
   end
 
   # BAD — caller inspects the result's shape instead of its predicate

@@ -25,7 +25,8 @@ the Rails form of each.
   `**/*.rake`, `**/Gemfile`):
   - Project structure: Rails layout and Zeitwerk naming; strata from
     controllers / jobs down to value objects; one-method services; query
-    objects; one facade per domain; automation as rake tasks or `bin/` scripts.
+    objects; one facade per domain; build / lint / test / deploy automation as
+    `bb.edn` tasks per 740, rake tasks for application operations only.
   - Ruby idioms: frozen string literals, `Data.define` value objects, `fetch`
     for defaults, named methods over multi-line blocks, no string-driven
     dynamic dispatch, no monkey-patching.
@@ -36,8 +37,11 @@ the Rails form of each.
     authorization, validation at the entry point, I18n for all prose.
   - Error handling: `Result` / `Anomaly` value objects with `succeeded?` /
     `failed?`, the 005 anomaly vocabulary as symbols, rescue at absolute
-    boundaries plus the edge of a service transaction.
-  - Jobs, migrations, configuration, testing, linting.
+    boundaries plus the edge of a service transaction (`RecordInvalid`,
+    `RecordNotSaved`, `RecordNotDestroyed`, rescued outside the block).
+  - Jobs: thin, idempotent, enqueue committed together with the record change
+    it depends on.
+  - Migrations, configuration, testing, linting.
   - Anti-pattern table, one good example and one invalid example.
 - **New rule** `languages/ruby-stratified-files.mdc` (dewey 281, globs
   `**/*.rb`):
