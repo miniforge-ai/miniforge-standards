@@ -1,0 +1,280 @@
+---
+dewey: "280"
+description: Ruby on Rails style — thin controllers, services returning results, record-only callbacks, rescue at boundaries only
+globs:
+  - "**/*.rb"
+  - "**/*.rake"
+  - "**/Gemfile"
+---
+
+# Ruby on Rails style guide
+
+See also: `foundations/stratified-design` (001), `foundations/result-handling`
+(003), `foundations/validation-boundaries` (004), `foundations/exceptions-as-data`
+(005) and `testing/standards` (400). Those rules apply in Ruby without
+exception. This file covers the Ruby and Rails idioms that sit on top of them.
+
+Sister rule: `languages/ruby-stratified-files` (281) — `# ---- Layer N` headings
+inside a file, calls strictly upward-from-caller, ≤3 layers per file.
+
+## Project structure
+
+- Keep the Rails directory layout and Zeitwerk naming: a file's constant matches
+  its path. No `require` of application code.
+- Pin Ruby in `.ruby-version` (3.2 or later for new apps); commit `Gemfile.lock`;
+  `bin/setup` takes a fresh clone to a passing test run.
+- Strata, top to bottom: controllers / jobs / rake tasks / channels → services →
+  query objects and models → value objects. Calls go downward only. A model
+  never calls a service, a mailer, or a job.
+- A business operation is a service at `app/services/<domain>/<verb_noun>.rb`
+  with one public method, `call`, and collaborators injected through the
+  constructor. A service with helper methods carries Layer headings (281).
+- A read with more than one join, or filtering reused across callers, is a query
+  object that returns a relation.
+- A domain that outgrows a handful of services gets one facade module as its only
+  entry point; other domains call the facade, never its internals. Where the
+  repo uses packwerk, declare and enforce the boundary there.
+- Automation is a rake task or a `bin/` script (the Rails counterpart of
+  `workflows/bb-over-shell`). No loose shell scripts.
+
+## Ruby idioms
+
+- `# frozen_string_literal: true` at the top of every file.
+- Structured data that crosses a method boundary is an immutable value object
+  (`Data.define`), not a bare hash.
+- Keyword arguments for any method with more than two parameters.
+- Read hash defaults with `fetch`, so the default applies only when the key is
+  absent:
+
+  ```ruby
+  # BAD — a present false or nil is silently replaced
+  retries = options[:retries] || DEFAULT_RETRIES
+
+  # GOOD
+  retries = options.fetch(:retries, DEFAULT_RETRIES)
+  ```
+
+- A block or lambda longer than one line becomes a named method. Never store a
+  lambda as a config value; reference a named callable so it can be tested.
+- No dynamic dispatch as a design shortcut: no `send`, `public_send`,
+  `constantize` or `method_missing` driven by runtime strings. Use an explicit
+  registry hash of named callables (same principle as
+  `languages/clojure-no-requiring-resolve`). Never dispatch on user input.
+- No monkey-patching of core or gem classes. No class-level mutable state. No
+  `Current` attributes beyond request identity.
+- No magic numbers or strings; extract a constant whose name states the intent
+  (`foundations/named-constants`).
+
+## Naming
+
+- `snake_case` for methods, variables and files; `CamelCase` for classes and
+  modules; `SCREAMING_SNAKE_CASE` for constants.
+- Predicate methods end in `?` and return a boolean.
+- A `!` method exists only beside a non-bang counterpart.
+- No abbreviations unless universally understood (`id`, `url`, `db`).
+
+## Models
+
+- A model holds associations, validations, scopes, and small predicates about
+  its own state. Nothing else.
+- Callbacks change only the record itself. Mail, HTTP calls, job enqueues and
+  writes to other records belong in the service that performs the write.
+- Every validation that guards integrity has a database constraint behind it:
+  `NOT NULL`, unique index, foreign key, or check constraint.
+- No `default_scope`. A scope returns a relation and reads no hidden state.
+- No N+1 queries: preload with `includes` / `preload`. New apps set
+  `config.active_record.strict_loading_by_default = true`.
+- A write that spans records runs in one transaction, opened in the service.
+
+## Controllers and views
+
+- A controller action authenticates, authorizes, parses params, calls one
+  service, and renders. No business conditionals.
+- Strong parameters on every write. Authorization is enforced server-side on
+  every action, never by hiding a link (`frameworks/browser-security`).
+- Validate and coerce external input once, at the entry point (controller, job
+  arguments, webhook payload). Model validations guard persistence invariants;
+  services do not re-check what the entry point guaranteed
+  (`foundations/validation-boundaries`).
+- No queries and no domain branching in views. Helpers and presenters format
+  values only.
+- Prose reaches output through the I18n catalog, never as a literal
+  (`foundations/localization`): user-facing strings via `t(".key")` under view
+  and controller scopes, developer-facing prose (log lines, anomaly messages)
+  under a top-level `system` scope.
+
+## Error handling
+
+- A service returns a result; callers branch on its predicates, never on its
+  shape (`foundations/result-handling`). Use the repo's result type when one
+  exists. Otherwise define it once:
+
+  ```ruby
+  # app/values/anomaly.rb
+  Anomaly = Data.define(:type, :message, :data, :at)
+
+  # app/values/result.rb
+  Result = Data.define(:value, :anomaly) do
+    def self.success(value = nil)
+      new(value: value, anomaly: nil)
+    end
+
+    def self.failure(type, message, data = {})
+      new(value: nil,
+          anomaly: Anomaly.new(type: type, message: message, data: data, at: Time.now.utc))
+    end
+
+    def succeeded?
+      anomaly.nil?
+    end
+
+    def failed?
+      !succeeded?
+    end
+  end
+  ```
+
+- Anomaly types are the 005 vocabulary as symbols: `:not_found`,
+  `:invalid_input`, `:unauthorized`, `:fault`, `:unavailable`, `:conflict`,
+  `:timeout`, `:unsupported`, `:fatal`.
+- Build results only through `Result.success` / `Result.failure`. Never
+  hand-build an equivalent hash.
+- Rescue only at absolute boundaries: `rescue_from` in `ApplicationController`,
+  `retry_on` / `discard_on` in jobs, the top of a rake task. Convert to a
+  result or a response there. The one interior exception is the edge of a
+  service transaction, below.
+- Never `rescue Exception`, never a bare `rescue` that swallows, never the
+  `rescue nil` modifier. Rescue the narrowest class.
+- Programmer-error guards raise `ArgumentError`. Domain exception classes
+  inherit from `StandardError`, with one base class per domain.
+- Never ignore the return value of `save`, `update` or `destroy`: check it and
+  return a failure. Inside a multi-write transaction use the bang forms so a
+  failed write rolls back, and convert `ActiveRecord::RecordInvalid` to a
+  failure in the method that opened the transaction.
+- No exceptions for control flow.
+
+## Jobs
+
+- A job deserializes its arguments and calls one service. On a retryable
+  failure it raises, so `retry_on` / `discard_on` decide what happens next.
+- Jobs are idempotent: a second run with the same arguments changes nothing.
+- Arguments are records, ids and small scalars. No large payloads, no unsaved
+  objects.
+
+## Migrations
+
+- Reversible, one concern each, never edited after merge.
+- Schema changes and data backfills are separate migrations. A backfill does
+  not reference application models; use SQL or a migration-local class.
+- Commit `db/schema.rb` or `db/structure.sql` in the same commit as the
+  migration.
+- On large PostgreSQL tables, add indexes with `algorithm: :concurrently` and
+  `disable_ddl_transaction!`.
+
+## Configuration
+
+- Secrets come from Rails credentials or the environment. Never from source.
+- Operational values (limits, timeouts, endpoints, feature switches) live in
+  `config/*.yml`, read through `Rails.application.config_for`
+  (`foundations/config-as-data`; YAML is the Rails data format).
+- Read `ENV` in config files or an initializer only, never in domain code.
+
+## Testing
+
+- Use the repo's test framework (RSpec or Minitest). Do not introduce the
+  other.
+- Test files mirror the source tree. Test services and query objects directly;
+  test HTTP behavior through request / integration tests, not controller unit
+  tests.
+- Build test data with factory functions (factory_bot or builder methods)
+  whose output matches what the real producer writes (`testing/standards`). A
+  suite already on fixtures stays on fixtures.
+- Stub only at external I/O boundaries (HTTP, clock, mail delivery). Freeze
+  time with `travel_to`. Never stub the object under test.
+- No skipped or pending test without an issue reference in the reason.
+
+## Linting
+
+- CI and pre-commit run RuboCop (with `rubocop-rails` and
+  `rubocop-performance`), Brakeman, `bundler-audit`, and the test suite.
+- No inline `rubocop:disable` without a WHY comment on the same line.
+
+## Anti-patterns
+
+| Avoid | Use instead |
+|-------|-------------|
+| `rescue => e` followed by nothing or only a log line | return a failure or re-raise |
+| Side effects in model callbacks | the service that performs the write |
+| Business logic in controllers, views, helpers, rake bodies | a service |
+| `hash[:k] \|\| default` | `hash.fetch(:k, default)` |
+| `default_scope` | explicit scopes |
+| `update_column` / `update_all` to dodge validations | `update` and fix the validation |
+| `puts` / `p` for logging | `Rails.logger` |
+| `system("cmd #{arg}")` | `system("cmd", arg)` or `Open3` with an argument array |
+| `send` / `constantize` on runtime strings | registry hash of named callables |
+
+## Examples
+
+<example>
+  Good — service returns a result, controller branches on the predicate:
+
+  ```ruby
+  # app/services/invoices/mark_sent.rb
+  module Invoices
+    class MarkSent
+      # ---------------------------------------------------------------- Layer 0
+      def initialize(mailer: InvoiceMailer)
+        @mailer = mailer
+      end
+
+      private def already_sent(invoice)
+        Result.failure(:conflict, I18n.t("system.invoices.already_sent"), { invoice_id: invoice.id })
+      end
+
+      private def not_saved(invoice)
+        Result.failure(:invalid_input, I18n.t("system.invoices.not_saved"), { errors: invoice.errors.to_hash })
+      end
+
+      # ---------------------------------------------------------------- Layer 1
+      def call(invoice)
+        return already_sent(invoice) if invoice.sent?
+        return not_saved(invoice) unless invoice.update(sent_at: Time.current)
+
+        @mailer.sent(invoice).deliver_later
+        Result.success(invoice)
+      end
+    end
+  end
+
+  # app/controllers/invoices_controller.rb
+  def mark_sent
+    result = Invoices::MarkSent.new.call(@invoice)
+    if result.succeeded?
+      redirect_to @invoice, notice: t(".sent")
+    else
+      redirect_to @invoice, alert: t(".not_sent")
+    end
+  end
+  ```
+</example>
+
+<example type="invalid">
+  ```ruby
+  # BAD — business rule, side effect, literal prose and a swallowing rescue in the controller
+  def mark_sent
+    @invoice.update!(sent_at: Time.current)
+    InvoiceMailer.sent(@invoice).deliver_later
+    redirect_to @invoice, notice: "Invoice sent"
+  rescue => e
+    redirect_to @invoice, alert: e.message
+  end
+
+  # BAD — callback reaches outside the record
+  class Invoice < ApplicationRecord
+    after_save { InvoiceMailer.sent(self).deliver_later if saved_change_to_sent_at? }
+  end
+
+  # BAD — caller inspects the result's shape instead of its predicate
+  redirect_to @invoice if result.anomaly.nil?
+  ```
+</example>
