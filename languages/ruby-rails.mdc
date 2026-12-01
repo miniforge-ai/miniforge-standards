@@ -42,8 +42,9 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
 ## Ruby idioms
 
 - `# frozen_string_literal: true` at the top of every file.
-- Structured data that crosses a method boundary is an immutable value object
-  (`Data.define`), not a bare hash.
+- Application-owned domain data that crosses a method boundary is an immutable
+  value object (`Data.define`), not a bare hash. Hashes stay where an API
+  defines them: ActiveRecord attributes, library options, anomaly `data`.
 - Keyword arguments for any method with more than two parameters.
 - Read hash defaults with `fetch`, so the default applies only when the key is
   absent:
@@ -56,7 +57,9 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
   retries = options.fetch(:retries, DEFAULT_RETRIES)
   ```
 
-- A block or lambda longer than one line becomes a named method. Never store a
+- A block or lambda holding transformation or predicate logic longer than one
+  line becomes a named method. Blocks that set context stay inline:
+  `Data.define`, `transaction`, routes, configuration, test DSL. Never store a
   lambda as a config value; reference a named callable so it can be tested.
 - No dynamic dispatch as a design shortcut: no `send`, `public_send`,
   `constantize` or `method_missing` driven by runtime strings. Use an explicit
@@ -153,8 +156,10 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
   return a failure. Inside a multi-write transaction use the bang forms so a
   failed write rolls back, and convert `ActiveRecord::RecordInvalid`,
   `ActiveRecord::RecordNotSaved` and `ActiveRecord::RecordNotDestroyed` to a
-  failure in the method that opened the transaction. The `rescue` sits outside
-  the `transaction` block, so the rollback completes first.
+  failure in the method that opened the transaction. Open it with
+  `transaction(requires_new: true)`, so the rollback is real even when a caller
+  already holds a transaction, and put the `rescue` outside the block, so the
+  rollback completes first.
 - No exceptions for control flow.
 
 ## Jobs
@@ -182,8 +187,10 @@ inside a file, calls strictly upward-from-caller, ≤3 layers per file.
 
 - Secrets come from Rails credentials or the environment. Never from source.
 - Operational values (limits, timeouts, endpoints, feature switches) live in
-  `config/*.yml`, read through `Rails.application.config_for`
-  (`foundations/config-as-data`; YAML is the Rails data format).
+  `config/*.yml`, read through `Rails.application.config_for` and checked
+  against one schema in an initializer, so a bad file fails at boot
+  (`foundations/config-as-data`, "Formats outside Clojure"). Code keeps only
+  the named fallback default.
 - Read `ENV` in config files or an initializer only, never in domain code.
 
 ## Testing

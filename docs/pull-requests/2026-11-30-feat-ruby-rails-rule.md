@@ -38,7 +38,8 @@ the Rails form of each.
   - Error handling: `Result` / `Anomaly` value objects with `succeeded?` /
     `failed?`, the 005 anomaly vocabulary as symbols, rescue at absolute
     boundaries plus the edge of a service transaction (`RecordInvalid`,
-    `RecordNotSaved`, `RecordNotDestroyed`, rescued outside the block).
+    `RecordNotSaved`, `RecordNotDestroyed`; `requires_new: true`, rescued outside
+    the block).
   - Jobs: thin, idempotent, enqueue committed together with the record change
     it depends on.
   - Migrations, configuration, testing, linting.
@@ -53,6 +54,11 @@ the Rails form of each.
     framework shells (controllers, models, jobs, migrations) carry no headings.
   - Enforcement is review. `stratum-lint` has no Ruby implementation; the
     grammar and semantics match its shared SL code table.
+- **`foundations/config-as-data.mdc`** (007): new section "Formats outside
+  Clojure". The rule is unchanged; a non-Clojure runtime uses its native data
+  format (YAML in Rails) with the same data-only, schema-at-load and
+  fallback-default requirements. Without it, 280's YAML config contradicted
+  007's `.edn` wording.
 - **`index.mdc`**: tree and languages table entries for 280 and 281.
 - **`agents.md`**: quick-reference row, tree entry, Dewey range text.
 - **`CLAUDE.md`**: quick-reference row, rules catalog entry, Dewey range entry.
