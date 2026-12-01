@@ -65,7 +65,9 @@ Dewey codes live in frontmatter (`dewey: "NNN"`), not filenames or paths.
 │   ├── swift-stratified-files.mdc       # dewey: "241"
 │   ├── javascript.mdc                   # dewey: "250"
 │   ├── css.mdc                          # dewey: "260"
-│   └── html.mdc                         # dewey: "270"
+│   ├── html.mdc                         # dewey: "270"
+│   ├── ruby-rails.mdc                   # dewey: "280"
+│   └── ruby-stratified-files.mdc        # dewey: "281"
 ├── frameworks/
 │   ├── polylith.mdc                     # dewey: "310"
 │   ├── polylith-composition.mdc         # dewey: "311"
@@ -144,6 +146,8 @@ Dewey codes live in frontmatter (`dewey: "NNN"`), not filenames or paths.
 | 250 | `javascript` |  | Browser JS — sparse use, no globals, ES modules, no inline handlers, safe DOM |
 | 260 | `css` |  | Design tokens, semantic class names, shallow selectors, accessible focus |
 | 270 | `html` |  | Semantic elements, buttons-vs-links, labelled forms |
+| 280 | `ruby-rails` |  | Thin controllers, services returning results, record-only callbacks, rescue at boundaries only, `fetch` defaults, reversible migrations |
+| 281 | `ruby-stratified-files` |  | `# ---- Layer N` headings (≥4 dashes) per file; method calls strictly upward-from-caller, vocabulary refs ≤ own layer; ≤3 layers/file; `private def` per method; framework shells exempt; review-enforced (no Ruby linter yet) |
 
 ### frameworks/
 

@@ -53,6 +53,8 @@ as a git submodule at `standards/miniforge/` in each repo.
 | Write browser JavaScript | `languages/javascript` |
 | Write CSS | `languages/css` |
 | Write HTML | `languages/html` |
+| Write Ruby or Rails code | `languages/ruby-rails` |
+| Structure a Ruby file with Layer headings (stratified) | `languages/ruby-stratified-files` |
 | Work with Polylith | `frameworks/polylith` |
 | Compose Polylith bricks / validate workspace | `frameworks/polylith-composition` |
 | Use the Polylith CLI tool | `frameworks/polylith-tool` |
@@ -121,7 +123,9 @@ standards/miniforge/                     # submodule root in consuming repos
 │   ├── swift-stratified-files.mdc       # dewey: "241"
 │   ├── javascript.mdc                   # dewey: "250"
 │   ├── css.mdc                          # dewey: "260"
-│   └── html.mdc                         # dewey: "270"
+│   ├── html.mdc                         # dewey: "270"
+│   ├── ruby-rails.mdc                   # dewey: "280"
+│   └── ruby-stratified-files.mdc        # dewey: "281"
 ├── frameworks/
 │   ├── polylith.mdc                     # dewey: "310"
 │   ├── polylith-composition.mdc         # dewey: "311"
@@ -176,7 +180,7 @@ explicitly when designing or reviewing any user-facing surface.**
 |-------|----------|
 | 000-099 | Foundations — architecture, design philosophy, code quality |
 | 100-199 | Tools — linters, formatters, build tools |
-| 200-299 | Languages — Clojure, Python, JS/TS, Rust, Swift |
+| 200-299 | Languages — Clojure, Python, JS/TS, Rust, Swift, Ruby |
 | 300-399 | Frameworks — Polylith, K8s, web, databases |
 | 400-499 | Testing — unit, integration, E2E, code review |
 | 500-599 | Operations — CI/CD, monitoring, security |

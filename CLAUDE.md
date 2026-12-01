@@ -57,6 +57,8 @@ Project-specific rules go in a local `project/` directory alongside `standards/m
 | Write browser JavaScript | `languages/javascript` |
 | Write CSS | `languages/css` |
 | Write HTML | `languages/html` |
+| Write Ruby or Rails code | `languages/ruby-rails` |
+| Structure a Ruby file with Layer headings (stratified) | `languages/ruby-stratified-files` |
 | Work with Polylith | `frameworks/polylith` |
 | Compose Polylith bricks / validate workspace | `frameworks/polylith-composition` |
 | Use the Polylith CLI tool | `frameworks/polylith-tool` |
@@ -125,6 +127,8 @@ languages/
   javascript.mdc              dewey: "250"
   css.mdc                     dewey: "260"
   html.mdc                    dewey: "270"
+  ruby-rails.mdc              dewey: "280"
+  ruby-stratified-files.mdc   dewey: "281"
 frameworks/
   polylith.mdc                dewey: "310"
   polylith-composition.mdc    dewey: "311"
@@ -180,7 +184,7 @@ meta/
   033      Runtime: Require Image Digest Pin
   050      Localization (i18n, en-US.edn)
 100-199  Tools           Linters, formatters, build tools
-200-299  Languages       Clojure, Python, JS/TS, Rust, Swift
+200-299  Languages       Clojure, Python, JS/TS, Rust, Swift, Ruby
   210      Clojure (Polylith, stratified files, map access patterns)
   211      Clojure exception handling (prefer `try+` / `throw+`; plain `try` allowed in three narrow cases — no-dep leaf catch, leaf inside try+, REPL)
   212      Clojure: no requiring-resolve (BLOCKING; use a direct require, fix load-order/design instead of lazy-resolving)
@@ -198,6 +202,8 @@ meta/
   250      JavaScript (browser; sparse use, no globals, ES modules, safe DOM)
   260      CSS (design tokens, semantic class names, shallow selectors, focus)
   270      HTML (semantic elements, buttons-vs-links, labelled forms)
+  280      Ruby on Rails (thin controllers, services returning results, record-only callbacks, rescue at boundaries only)
+  281      Ruby Stratified Files (# ---- Layer N headings, ≥4 dashes; method calls strictly upward-from-caller, vocabulary refs ≤ own layer; ≤3 layers/file; private def per method; review-enforced)
 300-399  Frameworks      Polylith, K8s, web frameworks, databases
   310      Polylith
   311      Polylith Composition (bricks/bases/interfaces, validation gates, CI scope)
