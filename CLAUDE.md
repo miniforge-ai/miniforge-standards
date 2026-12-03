@@ -112,7 +112,7 @@ foundations/
 languages/
   clojure.mdc                 dewey: "210"  globs: clj/cljc
   clojure-exception-handling.mdc  dewey: "211"  globs: clj/cljc
-  clojure-no-requiring-resolve.mdc  dewey: "212"
+  clojure-no-requiring-resolve.mdc  dewey: "212"  globs: clj/cljc
   python.mdc                  dewey: "220"
   python-stratified-components.mdc  dewey: "221"
   rust.mdc                    dewey: "230"
