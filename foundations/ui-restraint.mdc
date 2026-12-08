@@ -5,6 +5,10 @@ globs:
   - "**/*.css"
   - "**/*.scss"
   - "**/*.html"
+  - "**/*.htm"
+  - "**/*.erb"
+  - "**/*.haml"
+  - "**/*.slim"
   - "**/*.cljs"
   - "**/*.cljc"
   - "**/*.js"
@@ -42,7 +46,7 @@ back. Platform detail (spacing, type sizes, palettes) lives in
 
 ## Requirements
 
-### Truth (blocking)
+### Truth
 
 - **UI-001** Show only status the system measured. No hardcoded, sample or
   placeholder status, counts, trends, activity feeds or "live" indicators in a

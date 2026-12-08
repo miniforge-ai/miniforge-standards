@@ -41,19 +41,19 @@ Changes to the gist's checklist:
 ## Changes in Detail
 
 1. `foundations/ui-restraint.mdc` (new, dewey 060): globs for CSS, HTML,
-   CLJS/CLJC (Fulcro views), JS/MJS, JSX/TSX, Swift, `.strings`/`.xcstrings`,
-   Clojure view namespaces, `messages/*.edn`, and TUI/CLI directories
-   (`tui/`, `*tui*/`, `cli/`, `*-cli/`). Requirements UI-001…UI-030
-   in four groups (truth, copy, visual, review). A locked feature may keep a
-   control that shows a labeled sample; progress indicators may animate
-   while work is pending.
+   Rails templates, CLJS/CLJC (Fulcro views), JS/MJS, JSX/TSX, Swift,
+   `.strings`/`.xcstrings`, Clojure view namespaces, `messages/*.edn`, and
+   TUI/CLI directories (`tui/`, `*tui*/`, `cli/`, `*-cli/`). Requirements
+   UI-001…UI-030 in four groups (truth, copy, visual, review). A locked
+   feature may keep a control that shows a labeled sample; progress
+   indicators may animate while work is pending.
 2. `design/ux-general.md`: §10 "Design Trends" replaced by "Restraint and
    Truthful Status". The §7 overlay guidance now limits frosted glass to
    top-level overlays and floating panels.
 3. `design/ux-miniforge.md`: a third surface (web console) with brand tokens,
    type, theme set and the command/path copy exception. Forge orange is for
-   fills and selection marks; link text and focus rings use `#b3410b` /
-   `#ff8a50`, which meet 4.5:1 on every console surface.
+   primary-action fills; link text, focus rings and selection marks use
+   `#b3410b` / `#ff8a50`, which meet 4.5:1 on every console surface.
 4. `index.mdc`, `agents.md`, `CLAUDE.md`: the rule in the tree, tables and
    Dewey list, plus a note that `design/` files have an injected checklist.
 
