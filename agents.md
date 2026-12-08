@@ -25,6 +25,7 @@ as a git submodule at `standards/miniforge/` in each repo.
 | Know where to put validation | `foundations/validation-boundaries` |
 | **Propagate errors as values; throw only at absolute boundaries** | **`foundations/exceptions-as-data`** (CRITICAL) |
 | Add user-facing strings | `foundations/localization` |
+| Build or review any UI (status, copy, color, layout) | `foundations/ui-restraint` |
 | Replace a magic number or string | `foundations/named-constants` |
 | Decide between code default and EDN config | `foundations/config-as-data` |
 | Remove or refactor old code | `foundations/no-dead-code` |
@@ -105,7 +106,8 @@ standards/miniforge/                     # submodule root in consuming repos
 │   ├── runtime-require-rootless.mdc       # dewey: "031"  alwaysApply: true
 │   ├── runtime-restrict-host-mounts.mdc   # dewey: "032"  alwaysApply: true
 │   ├── runtime-require-image-digest-pin.mdc # dewey: "033"  alwaysApply: true
-│   └── localization.mdc                 # dewey: "050"  alwaysApply: true
+│   ├── localization.mdc                 # dewey: "050"  alwaysApply: true
+│   └── ui-restraint.mdc                 # dewey: "060"  globs: UI files
 ├── languages/
 │   ├── clojure.mdc                      # dewey: "210"  globs: clj/cljc
 │   ├── clojure-exception-handling.mdc   # dewey: "211"  globs: clj/cljc
@@ -166,7 +168,8 @@ These files live in `design/` and are not Dewey-indexed rules — they are
 UX/design guidelines consumed by agents building product UI. (They are not
 listed in the Rules Catalog tree above.) They are not in `.mdc` format and are
 not auto-injected into prompts; **load them
-explicitly when designing or reviewing any user-facing surface.**
+explicitly when designing or reviewing any user-facing surface.** Their
+checklist, `foundations/ui-restraint` (dewey 060), is injected for UI files.
 
 | File | Scope |
 |------|---------|

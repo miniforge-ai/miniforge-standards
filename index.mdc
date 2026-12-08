@@ -47,7 +47,8 @@ Dewey codes live in frontmatter (`dewey: "NNN"`), not filenames or paths.
 │   ├── runtime-require-rootless.mdc          # dewey: "031"  alwaysApply: true
 │   ├── runtime-restrict-host-mounts.mdc      # dewey: "032"  alwaysApply: true
 │   ├── runtime-require-image-digest-pin.mdc  # dewey: "033"  alwaysApply: true
-│   └── localization.mdc                      # dewey: "050"  alwaysApply: true
+│   ├── localization.mdc                      # dewey: "050"  alwaysApply: true
+│   └── ui-restraint.mdc                      # dewey: "060"  globs: UI files
 ├── languages/
 │   ├── clojure.mdc                      # dewey: "210"  globs: clj/cljc
 │   ├── clojure-exception-handling.mdc   # dewey: "211"  globs: clj/cljc
@@ -124,6 +125,7 @@ Dewey codes live in frontmatter (`dewey: "NNN"`), not filenames or paths.
 | 032 | `runtime-restrict-host-mounts` | ✓ | Review host bind mounts outside an allowlist |
 | 033 | `runtime-require-image-digest-pin` | ✓ | Reject execution plans whose `:image-digest` is not `sha256:<64-hex>` |
 | 050 | `localization` | ✓ | No raw strings in any emitted output; user-facing → en-US.edn, system-facing → system.edn; msg/t lookup always |
+| 060 | `ui-restraint` |  | UI files: only measured status, labeled sample data, visible locked features; no slogans, leakage, emoji labels, eyebrows, decorative gradients or card walls |
 
 ### languages/
 
@@ -214,7 +216,8 @@ For security guidance today, consult `foundations/runtime-*.mdc` (dewey 030–03
 These files live in `design/` and are not Dewey-indexed rules — they are
 UX/design guidelines consumed by agents building product UI. They are not
 in the `.mdc` format and are not auto-injected into prompts; load them
-explicitly when designing or reviewing any user-facing surface.
+explicitly when designing or reviewing any user-facing surface. Their
+checklist, `foundations/ui-restraint` (dewey 060), is injected for UI files.
 
 | File | Scope |
 |------|-------|

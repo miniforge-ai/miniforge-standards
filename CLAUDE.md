@@ -29,6 +29,7 @@ Project-specific rules go in a local `project/` directory alongside `standards/m
 | Know where to put validation | `foundations/validation-boundaries` |
 | **Propagate errors as values; throw only at absolute boundaries** | **`foundations/exceptions-as-data`** (CRITICAL) |
 | Add user-facing strings | `foundations/localization` |
+| Build or review any UI (status, copy, color, layout) | `foundations/ui-restraint` |
 | Replace a magic number or string | `foundations/named-constants` |
 | Decide between code default and EDN config | `foundations/config-as-data` |
 | Remove or refactor old code | `foundations/no-dead-code` |
@@ -109,6 +110,7 @@ foundations/
   runtime-restrict-host-mounts.mdc       dewey: "032"  alwaysApply: true
   runtime-require-image-digest-pin.mdc   dewey: "033"  alwaysApply: true
   localization.mdc            dewey: "050"  alwaysApply: true
+  ui-restraint.mdc            dewey: "060"  globs: UI files
 languages/
   clojure.mdc                 dewey: "210"  globs: clj/cljc
   clojure-exception-handling.mdc  dewey: "211"  globs: clj/cljc
@@ -183,6 +185,7 @@ meta/
   032      Runtime: Restrict Host Mounts
   033      Runtime: Require Image Digest Pin
   050      Localization (i18n, en-US.edn)
+  060      UI Restraint (measured status only, labeled samples, visible locked features, no decorative tells)
 100-199  Tools           Linters, formatters, build tools
 200-299  Languages       Clojure, Python, JS/TS, Rust, Swift, Ruby
   210      Clojure (Polylith, stratified files, map access patterns)

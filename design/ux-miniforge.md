@@ -1,9 +1,10 @@
 # Miniforge UX Guidelines
 
-Miniforge is infrastructure — a workflow runtime and fleet management platform targeting developers and platform engineers. Two surfaces:
+Miniforge is infrastructure — a workflow runtime and fleet management platform targeting developers and platform engineers. Three surfaces:
 
 1. **Miniforge TUI** — Cross-platform terminal interface. Primary day-to-day interaction surface.
 2. **Miniforge native app** — macOS-first GUI for fleet oversight and configuration. Windows deferred.
+3. **Miniforge web console** — the operator dashboard served by `miniforge web`.
 
 General principles in `ux-general.md` apply everywhere. This document extends them for Miniforge-specific contexts.
 
@@ -171,6 +172,27 @@ Match TUI error structure — translate to GUI affordances:
 - **Docs:** Inline link to documentation page or `?` button.
 
 Never use bare `NSAlert` with default "OK" as the only recovery path for an actionable error.
+
+---
+
+## Miniforge Web Console
+
+The web console follows `ux-general.md` and these rules:
+
+- **Brand:** the miniforge.ai website tokens and no other product's.
+  Miniforge surfaces never use Thesium themes, palettes or fonts.
+  - Accent: forge `#ff5e1a`, the one accent, for links and primary actions.
+  - Neutrals (light / dark): page `#edebe8` / `#131518`; raised panel
+    `#ffffff` / `#1c2024`; inset panel `#f2f1ef` / `#24292e`; border
+    `#d8d6d3` / `#2e343b`; text `#1b1d20` / `#dad9d9`; secondary text
+    `#5d646d` / `#9aa2ab`.
+  - Status colors (success, warning, error, info) are a separate set and
+    never reuse forge orange, so a failure does not read as the brand.
+- **Type:** IBM Plex Sans for UI text and IBM Plex Mono for ids, paths and
+  logs, falling back to `system-ui` and `ui-monospace`. No font CDN.
+- **Themes:** Auto (follows the OS), Light, Dark and High contrast only.
+- **Commands and paths** may appear in copy when the operator must run or
+  open them (`foundations/ui-restraint` UI-011 exception).
 
 ---
 

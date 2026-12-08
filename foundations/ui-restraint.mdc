@@ -1,0 +1,110 @@
+---
+dewey: "060"
+description: Apply when writing or reviewing user-facing UI (views, styles, UI copy, exported reports) so every element shows real data plainly and earns its place
+globs:
+  - "**/*.css"
+  - "**/*.scss"
+  - "**/*.html"
+  - "**/*.cljs"
+  - "**/*.jsx"
+  - "**/*.tsx"
+  - "**/*.swift"
+  - "**/*.strings"
+  - "**/*.xcstrings"
+  - "**/views/**/*.clj"
+  - "**/views.clj"
+  - "**/messages/*.edn"
+---
+# UI Restraint and Truthful Status
+
+## Agent behavior
+
+Before adding or approving a UI element, check it against the requirements
+below. Name what the element lets the user understand or do; if you cannot,
+remove it. Never render status, counts, trends or activity the data does not
+back. Platform detail (spacing, type sizes, palettes) lives in
+`design/ux-general.md` and the product's UX guide; this rule is the checklist.
+
+## Context
+
+- Applies to every user-facing surface: web consoles, native apps, exported
+  reports, TUI and CLI output.
+- These requirements target the common tells of generated UI: eyebrow labels,
+  leaked implementation notes, invented status, a default accent color,
+  gradient blobs, walls of cards, slogans, decorative display type.
+
+## Requirements
+
+### Truth (blocking)
+
+- **UI-001** Show only status the system measured. No hardcoded, sample or
+  placeholder status, counts, trends, activity feeds or "live" indicators in a
+  shipped surface. Missing data gets an empty state: what this is, why it is
+  empty, what fills it.
+- **UI-002** A trend or delta names its comparison window ("vs. previous 7
+  days"). No arrow, percentage or color change without one.
+- **UI-003** A connection or freshness indicator reflects the real connection
+  or data age and says when it is stale.
+- **UI-004** Sample data may appear only to preview something the user cannot
+  use yet (a locked or empty feature). Label it as an example on the surface
+  itself. It must not look like the user's data or feed any computed value.
+- **UI-005** Locked features stay visible. Show the real structure, filled with
+  the user's own inputs where they exist (row titles, counts the free tier
+  already computes). Dim or blank the outputs the purchase would produce, and
+  make only the unlock action interactive. Do not hide the feature; do not fake
+  its output.
+
+### Copy
+
+- **UI-010** No slogans or taglines inside the product.
+- **UI-011** No implementation leakage: no internal component names, data
+  formats, schema versions, pipeline stages or file names the user did not
+  choose. Exceptions: on developer surfaces (CLI, operator consoles, logs) a
+  command, path or endpoint the user must act on; disclosures of what happens
+  to the user's data ("Downloaded once, then runs on your Mac").
+- **UI-012** No emoji as labels or icons. Use the platform icon set or text.
+- **UI-013** Sentence case for labels and headings. Do not store uppercase text
+  in message catalogs, and do not create eyebrow labels with uppercase
+  transforms or wide letter-spacing. Exception: TUI, where uppercase is a
+  legitimate emphasis tool in a monospace grid.
+
+### Visual
+
+- **UI-020** One deliberate accent color with a documented source (the
+  product's brand kit or the platform accent). Status colors are a separate
+  semantic set and never reuse the accent.
+- **UI-021** No decorative gradients, glows, background blobs, blur on inline
+  content, or decorative shadows. Elevation follows the platform rules.
+- **UI-022** Lists and tables render as lists and tables, not grids of cards.
+  Cards hold summary metrics only.
+- **UI-023** Use the platform system font or the product's documented stack.
+  No decorative display or serif faces in data views; respect the size ceiling
+  in `design/ux-general.md`.
+- **UI-024** Color never carries meaning alone; pair it with text, a shape or
+  a sign.
+- **UI-025** Motion only for state changes the user caused or must notice. No
+  idle pulsing, shimmer or looping animation; honor reduced-motion settings.
+
+### Review
+
+- **UI-030** A change that adds a UI element states in the PR what the element
+  lets the user understand or do.
+
+## Examples
+
+<example>
+"Ready rows: 3 of 8 scored rows", read from the snapshot. No trend arrow,
+because there is no earlier snapshot to compare against.
+</example>
+
+<example type="invalid">
+A header "LIVE INSIGHTS" in tracked uppercase over a pulsing green dot, with
+"▲ 12% this week" rendered from a constant.
+</example>
+
+<example>
+A locked export screen lists the user's real packets with their real row
+counts. The preview shows the user's real row titles with the generated text
+replaced by placeholder bars, and an "Example" toggle shows an invented packet
+labeled "Example. Not from your data."
+</example>
