@@ -7,6 +7,9 @@ globs:
   - "scripts/**"
   - "**/Scripts/**"
   - "tools/**"
+excludeGlobs:
+  - "examples/demo-polyglot-repo/**"
+  - "**/fixtures/**"
 detection.mode: positive
 detection.multiline: true
 detection.pattern: '\A#![^\n]*\b(bash|sh|zsh|python[0-9.]*)\b(?![\s\S]*\bbb\b)'
@@ -41,7 +44,7 @@ Exactly two cases:
 1. **Thin invocation shim.** An external system requires a shell command string and cannot call bb directly — an Xcode build phase, a CI `run:` step, a git hook. The shim MUST do nothing but locate `bb` and invoke a task. Any logic — conditionals beyond a guard, loops, path munging, tool orchestration — belongs in the task.
 2. **Genuine bootstrap.** `bb` is not yet installed and the script's job is to install it (container init, machine bootstrap).
 
-The deterministic scan flags a script whose shebang names a shell or Python and whose text never mentions `bb`. A shim invokes `bb` and a bootstrap installs it, so the scan passes both to review, which judges them against these two cases.
+The deterministic scan flags a script whose shebang names a shell or Python and whose text never mentions `bb`. A shim invokes `bb` and a bootstrap installs it, so the scan passes both to review, which judges them against these two cases. The scan skips `excludeGlobs`, which lists the demo polyglot repo and `fixtures/` directories. Other files under `examples/` are still scanned.
 
 "It's only a few lines" is **not** an exception. Neither is "it just wraps one binary" — that was the previous wording of this rule, and it is the loophole through which repos accumulated whole `scripts/` directories one defensible script at a time.
 

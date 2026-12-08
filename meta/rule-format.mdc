@@ -141,6 +141,7 @@ has a mechanical fix that can be applied programmatically.
 
 | Field | Type | Description |
 |-------|------|-------------|
+| `excludeGlobs` | list | Path patterns that the runner and pack-derived gates skip even when `globs` match. Use it for a carve-out the rule text names, such as fixtures. Editors that inject rules by `globs` ignore it. |
 | `detection.mode` | `positive` \| `negative` | `positive` — flag matches; `negative` — flag absences. |
 | `detection.pattern` | string | Regex the runner applies against file content. |
 | `detection.multiline` | `true` \| `false` | `true` matches the pattern against the whole file instead of each line, so it can span lines. A runner without whole-file matching applies it per line. Default `false`. |
