@@ -9,6 +9,7 @@ globs:
   - "tools/**"
 excludeGlobs:
   - "examples/demo-polyglot-repo/**"
+  - "fixtures/**"
   - "**/fixtures/**"
 detection.mode: positive
 detection.multiline: true

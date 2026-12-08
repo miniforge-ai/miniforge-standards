@@ -23,7 +23,7 @@ policy pack. miniforge adds `excludeGlobs` support in the same PR.
 
 | File | Change |
 |------|--------|
-| `workflows/bb-over-shell.mdc` | `excludeGlobs` lists `examples/demo-polyglot-repo/**` and `**/fixtures/**`. The body says the scan skips them and still scans the rest of `examples/`. |
+| `workflows/bb-over-shell.mdc` | `excludeGlobs` lists `examples/demo-polyglot-repo/**`, `fixtures/**` and `**/fixtures/**`. The body says the scan skips them and still scans the rest of `examples/`. |
 | `meta/rule-format.mdc` | Documents `excludeGlobs`. |
 
 Editors that attach rules by `globs` ignore the new key, so rule
@@ -42,8 +42,7 @@ scanner's `java.nio` matcher:
 | `components/x/test/fixtures/run.sh` | skipped | skipped |
 | `examples/demo/run-demo.sh` | scanned | scanned |
 | `scripts/build.sh` | scanned | scanned |
-| `fixtures/run.sh` | skipped | scanned |
+| `fixtures/run.sh` | skipped | skipped |
 
-The last row differs because the `java.nio` matcher needs a directory
-before `**/`. That matcher misses a top-level `build.sh` under `**/*.sh`
-for the same reason.
+The `java.nio` matcher needs a directory before `**/`, so `**/fixtures/**`
+alone misses a top-level `fixtures/` there. `fixtures/**` covers it.
