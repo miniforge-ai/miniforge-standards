@@ -17,6 +17,10 @@ globs:
   - "**/views/**/*.clj"
   - "**/views.clj"
   - "**/messages/*.edn"
+  - "**/tui/**"
+  - "**/*tui*/**"
+  - "**/cli/**"
+  - "**/*-cli/**"
 ---
 # UI Restraint and Truthful Status
 

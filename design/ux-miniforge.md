@@ -181,12 +181,13 @@ The web console follows `ux-general.md` and these rules:
 
 - **Brand:** the miniforge.ai website tokens and no other product's.
   Miniforge surfaces never use Thesium themes, palettes or fonts.
-  - Accent: forge `#ff5e1a`, the one accent, for primary-action fills,
-    focus rings and other non-text marks. Text on a forge fill uses the
-    text color `#1b1d20` (5.5:1); white on forge is 3.1:1 and fails.
-  - Accent text (links, accent labels): `#b3410b` / `#ff8a50`, at least
-    4.5:1 on every neutral surface below. Forge itself is under 3.1:1 on
-    the light surfaces, so it never colors text.
+  - Accent: forge `#ff5e1a`, the one accent, for primary-action fills and
+    selection marks. Text on a forge fill uses the text color `#1b1d20`
+    (5.5:1); white on forge is 3.1:1 and fails.
+  - Accent text and focus: `#b3410b` / `#ff8a50` for links, accent labels
+    and focus rings (with a surface-colored offset). They reach at least
+    4.5:1 on every neutral surface below. Forge is 2.6:1 to 3.1:1 on the
+    light surfaces, so it never colors text or a focus ring.
   - Neutrals (light / dark): page `#edebe8` / `#131518`; raised panel
     `#ffffff` / `#1c2024`; inset panel `#f2f1ef` / `#24292e`; border
     `#d8d6d3` / `#2e343b`; text `#1b1d20` / `#dad9d9`; secondary text
