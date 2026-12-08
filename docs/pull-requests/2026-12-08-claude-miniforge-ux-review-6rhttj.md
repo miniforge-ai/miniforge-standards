@@ -17,7 +17,7 @@ console's brand to the miniforge.ai website tokens.
 ## Motivation
 
 A review of the Miniforge web console and a Thesium app against a public
-checklist of LLM UI smells (https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb)
+checklist of LLM UI smells (<https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb>)
 found most of the smells in both products. Examples included hardcoded
 "live" events, trend arrows with no data behind them, nine decorative
 themes, emoji labels and a slogan. `ux-general.md` already covered several
@@ -41,14 +41,18 @@ Changes to the gist's checklist:
 ## Changes in Detail
 
 1. `foundations/ui-restraint.mdc` (new, dewey 060): globs for CSS, HTML,
-   CLJS/JSX/TSX, Swift, `.strings`/`.xcstrings`, Clojure view namespaces and
-   `messages/*.edn`. Requirements UI-001…UI-030 in four groups (truth, copy,
-   visual, review).
+   CLJS/CLJC (Fulcro views), JS/MJS, JSX/TSX, Swift, `.strings`/`.xcstrings`,
+   Clojure view namespaces and `messages/*.edn`. Requirements UI-001…UI-030
+   in four groups (truth, copy, visual, review). A locked feature may keep a
+   control that shows a labeled sample; progress indicators may animate
+   while work is pending.
 2. `design/ux-general.md`: §10 "Design Trends" replaced by "Restraint and
    Truthful Status". The §7 overlay guidance now limits frosted glass to
    top-level overlays and floating panels.
 3. `design/ux-miniforge.md`: a third surface (web console) with brand tokens,
-   type, theme set and the command/path copy exception.
+   type, theme set and the command/path copy exception. Forge orange is for
+   fills and non-text marks; link text uses `#b3410b` / `#ff8a50`, which
+   meet 4.5:1 on every console surface.
 4. `index.mdc`, `agents.md`, `CLAUDE.md`: the rule in the tree, tables and
    Dewey list, plus a note that `design/` files have an injected checklist.
 

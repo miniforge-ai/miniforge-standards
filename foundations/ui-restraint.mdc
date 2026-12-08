@@ -6,6 +6,9 @@ globs:
   - "**/*.scss"
   - "**/*.html"
   - "**/*.cljs"
+  - "**/*.cljc"
+  - "**/*.js"
+  - "**/*.mjs"
   - "**/*.jsx"
   - "**/*.tsx"
   - "**/*.swift"
@@ -50,9 +53,9 @@ back. Platform detail (spacing, type sizes, palettes) lives in
   itself. It must not look like the user's data or feed any computed value.
 - **UI-005** Locked features stay visible. Show the real structure, filled with
   the user's own inputs where they exist (row titles, counts the free tier
-  already computes). Dim or blank the outputs the purchase would produce, and
-  make only the unlock action interactive. Do not hide the feature; do not fake
-  its output.
+  already computes). Dim or blank the outputs the purchase would produce. The
+  only live controls are the unlock action and a control that shows a labeled
+  sample (UI-004). Do not hide the feature; do not fake its output.
 
 ### Copy
 
@@ -82,8 +85,10 @@ back. Platform detail (spacing, type sizes, palettes) lives in
   in `design/ux-general.md`.
 - **UI-024** Color never carries meaning alone; pair it with text, a shape or
   a sign.
-- **UI-025** Motion only for state changes the user caused or must notice. No
-  idle pulsing, shimmer or looping animation; honor reduced-motion settings.
+- **UI-025** Motion only for state changes the user caused or must notice, and
+  for progress indicators while work is actually pending; they stop when it
+  ends. No idle pulsing, shimmer or decorative looping animation; honor
+  reduced-motion settings.
 
 ### Review
 
