@@ -20,6 +20,7 @@ globs:
   - "**/*.xcstrings"
   - "**/views/**/*.clj"
   - "**/views.clj"
+  - "**/*dashboard*/**/*.clj"
   - "**/messages/*.edn"
   - "**/tui/**"
   - "**/*tui*/**"
