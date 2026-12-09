@@ -83,10 +83,11 @@ from stratum_lint import stratum
 ```
 
 - A definition's stratum is its dependency depth within the module. A definition
-  with no same-module callees starts at 0. Each caller sits one stratum above
-  its deepest same-module callee. Independent definitions can share a stratum.
-- Every call between distinct definitions in a module descends to a lower
-  stratum. Direct recursion stays within one definition. Across modules,
+  with no same-module dependencies starts at 0. Every other definition sits one
+  stratum above its deepest dependency. Independent definitions can share a stratum.
+- Every dependency between distinct definitions in a module descends to a lower
+  stratum. Passing a named function as a callback counts as a dependency.
+  Direct recursion stays within one definition. Across modules,
   dependencies follow the component DAG.
 - Order the file by stratum, ascending — monotonic, like the Clojure
   `Layer 0/1/2` headings in `languages/clojure`.
