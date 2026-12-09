@@ -64,7 +64,7 @@ class InMemoryFileSystem:
   fields as `defaultdict[...]` so autovivification type-checks.
 
 ```python
-@stratum(1)
+@stratum(0)
 @dataclass
 class FileSystemState:
     objects: dict[PurePosixPath, FileSystemObject] = field(
@@ -82,10 +82,12 @@ ships with the linter:
 from stratum_lint import stratum
 ```
 
-- Stratum 0 is the component's vocabulary — pure helpers over primitive and
-  domain terms. Each higher stratum is a small language built on the ones
-  below (001: strata are levels of *meaning*, not a fixed layer stack).
-- A function at stratum *n* calls only strata ≤ *n*. No upward calls.
+- A definition's stratum is its dependency depth within the module. A definition
+  with no same-module callees starts at 0. Each caller sits one stratum above
+  its deepest same-module callee. Independent definitions can share a stratum.
+- Every call between distinct definitions in a module descends to a lower
+  stratum. Direct recursion stays within one definition. Across modules,
+  dependencies follow the component DAG.
 - Order the file by stratum, ascending — monotonic, like the Clojure
   `Layer 0/1/2` headings in `languages/clojure`.
 - **≤ 3 strata per implementation module.** Needing a 4th means split — and
@@ -135,7 +137,7 @@ from stratum_lint import stratum
   [`stratum-lint`](https://github.com/miniforge-ai/stratum-lint) (also
   provides the decorator; run `stratum-lint src` in CI): SL001 upward call,
   SL002 non-monotonic order, SL003 strata budget, SL004 unmarked def in a
-  stratified module, SL005 non-literal level.
+  stratified module, SL005 non-literal level, and SL008 same-stratum call.
 
 ## Examples
 
@@ -149,18 +151,23 @@ from stratum_lint import stratum
       p = PurePosixPath(path)
       return p if p.is_absolute() else PurePosixPath("/") / p
 
-  @stratum(1)
-  def file(fs: FileSystemState, path: PurePosixPath) -> File:
-      if path not in fs.objects:
+  @stratum(0)
+  def _require_file(fs: FileSystemState, path: PurePosixPath) -> File:
+      obj = fs.objects.get(path)
+      if obj is None:
           raise FileSystemError(f"Missing path: {path}")
-      obj = fs.objects[path]
       if not isinstance(obj, File):
           raise FileSystemError(f"Path is not a file: {path}")
       return obj
 
+  @stratum(1)
+  def file(fs: FileSystemState, path: PurePosixPath) -> File:
+      normalized = _normalize_path(path)
+      return _require_file(fs, normalized)
+
   @stratum(2)
   def cat(fs: FileSystemState, path: str) -> str:
-      return file(fs, _normalize_path(path)).data
+      return file(fs, PurePosixPath(path)).data
   ```
 </example>
 
@@ -173,6 +180,11 @@ from stratum_lint import stratum
   @stratum(0)
   def _default_config(fs: FileSystemState) -> str:
       return cat(fs, "/etc/defaults")
+
+  # BAD — another stratum-1 definition calling file at stratum 1
+  @stratum(1)
+  def _config_file(fs: FileSystemState) -> File:
+      return file(fs, PurePosixPath("/etc/defaults"))
 
   # BAD — implementation DAG inside one component:
   # filesystem/paths.py imported by filesystem/commands.py
