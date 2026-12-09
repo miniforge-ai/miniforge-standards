@@ -162,13 +162,12 @@ from stratum_lint import stratum
       return obj
 
   @stratum(1)
-  def file(fs: FileSystemState, path: PurePosixPath) -> File:
-      normalized = _normalize_path(path)
-      return _require_file(fs, normalized)
+  def file(fs: FileSystemState, path: str) -> File:
+      return _require_file(fs, _normalize_path(path))
 
   @stratum(2)
   def cat(fs: FileSystemState, path: str) -> str:
-      return file(fs, PurePosixPath(path)).data
+      return file(fs, path).data
   ```
 </example>
 
@@ -185,7 +184,7 @@ from stratum_lint import stratum
   # BAD — another stratum-1 definition calling file at stratum 1
   @stratum(1)
   def _config_file(fs: FileSystemState) -> File:
-      return file(fs, PurePosixPath("/etc/defaults"))
+      return file(fs, "/etc/defaults")
 
   # BAD — implementation DAG inside one component:
   # filesystem/paths.py imported by filesystem/commands.py

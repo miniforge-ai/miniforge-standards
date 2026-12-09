@@ -14,7 +14,9 @@ Rule 221 defines dependency depth, names `SL008`, and shows a valid three-stratu
 
 ## Testing Plan
 
-Check the examples with the Python `stratum-lint` change tracked under PLATFORM-4273.
+The good example, with its types and exception in a separate leaf module as the component anatomy
+places them, passes `mypy --strict` and the Python `stratum-lint` from stratum-lint PR 32 with no
+findings. Added to that module, the invalid same-stratum definition gets `SL008`.
 
 ## Deployment Plan
 
