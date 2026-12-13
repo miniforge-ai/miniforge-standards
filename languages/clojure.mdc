@@ -35,11 +35,19 @@ remediation.excludeCurrentContains:
 
 ## Polylith stability tagging (ALWAYS)
 
-- Create stable tags **only after verification** (E2E tests + dogfooding runs), **not on every merge**.
-- Tag format: `git tag -a stable-YYYYMMDD -m "Stable: <milestone description>"`
-- Stable tags tell `poly info` which components have changed since last verified state.
-- Without stable tags, `poly info` shows all components as changed (since initial commit).
-- See **N1-architecture.md § 4.2.2** for complete tagging guidelines and verification checklist.
+Follow Polylith's [tagging guide](https://github.com/polyfy/polylith/blob/master/doc/tagging.adoc).
+
+- A commit is **stable** when the whole workspace is valid: all code compiles, all tests pass
+  and `poly check` succeeds. Never tag a commit that has not passed all three.
+- **CI tags every main-branch commit that passes**, under a name no one else uses: `stable-` plus the
+  branch name or a build identifier.
+- People MAY add their own `stable-` tags, on commits that meet the same bar.
+- Anchor the pattern in `workspace.edn`: `:tag-patterns {:stable "^stable-.*"}`. Poly searches for it
+  inside each tag and branch name on a commit, so without `^` a branch named `fix/stable-x` can match.
+- `poly info`, `poly diff` and `poly test` compare with the newest stable tag behind `HEAD`. With no tag,
+  they compare with the first commit and report every brick as changed.
+- A stable tag approves nothing for release. Release tags (`v*`) carry the release's own checks.
+- In miniforge, see **N1-architecture.md § 4.2.2**.
 
 ## Per-file stratified design (ALWAYS)
 
