@@ -193,7 +193,7 @@ For security guidance today, consult `foundations/runtime-*.mdc` (dewey 030–03
 | 720 | `code-review-rigor` | ✓ | Adversarial PR-review obligations — happy-path trace, bootstrap order, default-value scrutiny, compile-test fact-claims, intent over symptoms, refactor-not-exempt |
 | 721 | `pr-documentation` | ✓ | Living PR docs in `docs/pull-requests/` |
 | 722 | `pr-layering` | ✓ | Stratified PR DAG; <400 lines; independently mergeable |
-| 723 | `pr-merge-gate` | ✓ | Merge only after adversarial review, rules review, green CI and a resolved Copilot review on the current head; the owning session merges |
+| 723 | `pr-merge-gate` | ✓ | Merge only after adversarial review, standards review, a closed comment/fix cycle and green CI on the current head; the owning session merges |
 | 725 | `git-worktrees` | ✓ | Parallel workflows with worktrees, operator multi-loop |
 | 730 | `datever` |  | Date-based versioning strategy |
 | 740 | `bb-over-shell` |  | Automation MUST be bb tasks; no .sh or .py scripts beyond a thin bb-invoking shim |

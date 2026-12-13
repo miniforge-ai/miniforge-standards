@@ -70,7 +70,7 @@ as a git submodule at `standards/miniforge/` in each repo.
 | **Review a PR before push** | **`workflows/code-review-rigor`** (CRITICAL — happy-path trace, bootstrap order, default-value scrutiny, compile-test claims, intent over symptoms, refactor-not-exempt) |
 | Use git worktrees | `workflows/git-worktrees` |
 | Plan a PR | `workflows/pr-layering` |
-| **Merge a PR** | **`workflows/pr-merge-gate`** (four gates on the current head; no drafts; the owning session merges) |
+| **Merge a PR** | **`workflows/pr-merge-gate`** (four gates on the current head; no drafts; post-merge comments fixed in a follow-up PR; the owning session merges) |
 | Document a PR | `workflows/pr-documentation` |
 | Version a release | `workflows/datever` |
 | Add a build / launch / package / sign / notarize / embed / lint / test / deploy / dev-loop task | `workflows/bb-over-shell` — a bb task in `bb.edn`; **never** a new `.sh` or `.py` beyond a thin bb-invoking shim |

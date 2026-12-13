@@ -74,7 +74,7 @@ Project-specific rules go in a local `project/` directory alongside `standards/m
 | **Review a PR before push** | **`workflows/code-review-rigor`** (CRITICAL — happy-path trace, bootstrap order, default-value scrutiny, compile-test claims, intent over symptoms, refactor-not-exempt) |
 | Use git worktrees | `workflows/git-worktrees` |
 | Plan a PR | `workflows/pr-layering` |
-| **Merge a PR** | **`workflows/pr-merge-gate`** (four gates on the current head; no drafts; the owning session merges) |
+| **Merge a PR** | **`workflows/pr-merge-gate`** (four gates on the current head; no drafts; post-merge comments fixed in a follow-up PR; the owning session merges) |
 | Document a PR | `workflows/pr-documentation` |
 | Version a release | `workflows/datever` |
 | Add a build / launch / package / sign / notarize / embed / lint / test / deploy / dev-loop task | `workflows/bb-over-shell` — a bb task in `bb.edn`; **never** a new `.sh` or `.py` beyond a thin bb-invoking shim |
@@ -229,7 +229,7 @@ meta/
   720      Code Review Rigor (adversarial PR-review obligations — happy-path trace, bootstrap order, default-value scrutiny, compile-test fact-claims, intent over symptoms, refactor-not-exempt)
   721      PR Documentation
   722      PR Layering (DAG, stratified PRs)
-  723      PR Merge Gate (adversarial review, rules review, green CI, resolved Copilot review on the current head; no drafts; owning session merges)
+  723      PR Merge Gate (adversarial review, standards review, comment/fix cycle with a subagent when Copilot is absent, CI green with no warnings or conflicts, on the current head; no drafts; owning session merges)
   725      Git Worktrees
   730      Datever
   740      Bb Over Shell (all automation — build, launch, package, test, deploy, lint, sign — MUST be bb tasks in bb.edn; no .sh or .py beyond a thin bb-invoking shim)
