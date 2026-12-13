@@ -33,8 +33,9 @@ Copilot review is not enough on its own.
    review. Fix every gap it finds.
 3. **Comment/fix cycle**: Copilot reviews the current head. If Copilot is not
    reviewing, for whatever reason, an adversarial subagent reviews the current
-   head instead. Every comment on the PR is fixed, or answered on its thread,
-   and every thread is resolved.
+   head instead. Every comment on the PR is fixed or answered: a review
+   comment on its thread, which is then resolved; a top-level PR comment with
+   a reply on the PR.
 4. **CI** green: fix every break and every warning, and clear merge conflicts
    with the base branch.
 
@@ -48,8 +49,9 @@ Copilot review is not enough on its own.
 
 ### After merge
 
-Comments that arrive after the PR merges are fixed in a follow-up PR, which
-passes the same four gates.
+Comments that arrive after the PR merges get the same fix-or-answer handling
+as gate 3. Any fix they need lands in a follow-up PR, which passes the same
+four gates.
 
 ### When a gate cannot pass
 
