@@ -24,7 +24,7 @@ Consumers receive the clarified rule when they update the standards pin.
 
 ## Related Issues/PRs
 
-PLATFORM-4273
+stratum-lint PR 32 adds the Python `SL008` check this rule names.
 
 ## Checklist
 
