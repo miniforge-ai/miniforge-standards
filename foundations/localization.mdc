@@ -213,7 +213,7 @@ When writing or reviewing code:
 
    **Swift:**
    - `Text("` in SwiftUI views — UI labels and body copy
-   - `Logger\.(info|warning|error|debug)\("` — log calls
+   - `\.(info|notice|warning|error|debug)\("` — `Logger` instance calls, whatever the logger is named
    - `print("` / `NSLog("` — output calls
 5. Format strings that combine a label + value use separate catalog keys for the
    label, not a raw prefix: Clojure — `(str (msg/t :label) value)` not `(str "Label: " value)`;

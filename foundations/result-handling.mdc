@@ -30,7 +30,7 @@ their anomaly returns, then wraps the final outcome in a result envelope:
 (defn fetch-widget [store id]
   (if-let [w (get-widget store id)]
     w
-    (anomaly/anomaly :not-found "Widget not found" {:id id})))
+    (anomaly/anomaly :not-found (msg/t :anomaly/widget-not-found) {:id id})))
 
 ;; pipeline operation wrapping the component — rule 003 pattern
 (defn load-and-validate-pack [store pack-id]
