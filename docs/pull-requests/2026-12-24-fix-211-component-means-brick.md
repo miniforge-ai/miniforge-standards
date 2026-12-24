@@ -29,9 +29,11 @@ namespace with no slingshot require, in the `cli` base, whose
 3. In the last round the reviewer read "component" as the brick and asked
    for `try+`.
 
-The namespace reading cost the run two of its five redirects: the second
-review round, where the reviewer blocked `try+`, and the third, where the
-judge blocked the plain `try` the task had restored to satisfy it.
+The namespace reading was behind two of the run's five redirects: the
+second review round, where the reviewer blocked `try+` (the judge also
+blocked base code there, which miniforge-ai/miniforge#3290 fixes), and the
+third, where the judge blocked the plain `try` the task had restored to
+satisfy the reviewer.
 
 ## Changes in Detail
 
@@ -49,7 +51,10 @@ No requirement changes: every place already said "component".
 
 Reading check: each sentence of the rule that tests "component" (the
 default, exemption 1, the class-only `try+` anti-pattern, the two
-agent-behavior lines) reads the same with "the whole brick" in its place.
+agent-behavior lines, and the examples) reads the same with "the whole
+brick or source tree" in its place. The catalog lines in `index.mdc` and
+`CLAUDE.md` ("no-slingshot-dep leaf catch") agree with the definition and
+need no change.
 The frontmatter, globs and enforcement are unchanged.
 
 ## Deployment Plan
