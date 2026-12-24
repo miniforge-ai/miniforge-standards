@@ -22,7 +22,13 @@ predicates, and `%`-substituting selector forms — that operate on the
 thrown value's shape.
 
 There is no functional reason to choose `try` over `try+` once slingshot
-is on the component's classpath. New code defaults to `try+`. Legacy `try`
+is on the component's classpath. New code defaults to `try+`.
+
+Throughout this rule, *component* means the Polylith brick a file belongs
+to, a component or a base, with every namespace in it. It never means the
+file or its namespace. A namespace with no slingshot require of its own is
+in a component with slingshot use when any other namespace of its brick
+uses slingshot; a new catch site there is `try+`, and the require is added. Legacy `try`
 sites are not a defect on their own and don't need urgent rewrites, but
 should converge on `try+` opportunistically and during the post-dogfood
 audit phase.
@@ -177,8 +183,8 @@ When picking up legacy code:
 
 - Default new catch sites to `try+`; add the slingshot require if absent.
 - If the throw site is `throw+` / `throw-anomaly!`, the catch site MUST be `try+` — never plain `try` digging into `ex-data` for `:anomaly/category`.
-- Reject `try+` whose every catch is class-only AND the component has no other slingshot use — either commit to `try+` across the component or drop the `+`.
-- Plain `try` is allowed only in three narrow cases: (a) component has no slingshot dep and adding one would be solely for this catch; (b) leaf `try` nested inside a `try+` body for try-finally clarity; (c) REPL / `(comment …)` blocks.
+- Reject `try+` whose every catch is class-only AND the component (the whole brick, not this namespace) has no other slingshot use — either commit to `try+` across the component or drop the `+`.
+- Plain `try` is allowed only in three narrow cases: (a) the component (the whole brick) has no slingshot dep and adding one would be solely for this catch; (b) leaf `try` nested inside a `try+` body for try-finally clarity; (c) REPL / `(comment …)` blocks.
 - Don't mass-migrate. Convergence is opportunistic during normal work; full audit deferred to post-dogfood readiness.
 
 ## Examples
