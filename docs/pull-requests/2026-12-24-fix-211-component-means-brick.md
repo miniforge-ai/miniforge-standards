@@ -9,8 +9,11 @@ slingshot require looks like it should be plain `try`, even when the brick
 around it uses `try+` throughout.
 
 The rule now defines *component* once, near its top: the Polylith brick a
-file belongs to, a component or a base, with every namespace in it. The two
-agent-behavior lines that test it repeat that it is the whole brick.
+file belongs to, a component or a base, with every namespace in it. A file
+in no brick, such as one under `projects/<name>/src` (which the rule's globs
+include) or in a repo that is not a Polylith workspace, belongs to the
+source tree it sits in. The two agent-behavior lines that test it repeat
+that it is the whole brick or source tree.
 
 ## Motivation
 
@@ -33,11 +36,12 @@ judge blocked the plain `try` the task had restored to satisfy it.
 ## Changes in Detail
 
 - `languages/clojure-exception-handling.mdc`: a paragraph after the
-  default-to-`try+` statement defines *component* as the whole brick and
-  says a namespace without its own require is in a component with slingshot
-  use when another namespace of its brick uses slingshot. The agent-behavior
-  lines on rejecting class-only `try+` and on exemption (a) say "the whole
-  brick".
+  opening statement defines *component* as the whole brick, or for a file
+  in no brick the `src` tree it sits in, and says a namespace without its
+  own require is in a component with slingshot use when another namespace
+  of its component uses slingshot. The agent-behavior lines on rejecting
+  class-only `try+` and on exemption (a) say "the whole brick or source
+  tree".
 
 No requirement changes: every place already said "component".
 
