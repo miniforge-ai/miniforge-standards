@@ -4,12 +4,11 @@
 # pins miniforge-standards as a submodule, whenever a commit lands on main.
 # Each consumer's CI can then open an automated PR to bump the submodule.
 #
-# Accepted token types:
-#   - Classic PAT: requires 'repo' scope on all consuming repos
-#   - GitHub App installation token: requires 'contents: write' and
-#     'metadata: read' permissions on each consuming repo (GitHub Apps
-#     use permissions, not OAuth scopes)
-# Add as org secret STANDARDS_DISPATCH_TOKEN.
+# Each dispatch uses a token from the ci-bot-write GitHub App
+# (CI_BOT_WRITE_APPID / CI_BOT_WRITE_PEM). The token covers one consumer
+# repo and carries only `contents: write`, the permission a
+# repository_dispatch needs. The app must be installed on every repo in the
+# matrix below.
 
 name: Notify consumers
 
@@ -23,30 +22,41 @@ permissions: {}
 
 jobs:
   dispatch:
-    name: Dispatch to ${{ matrix.repo }}
+    name: Dispatch to miniforge-ai/${{ matrix.repo }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - repo: miniforge-ai/miniforge
+          - repo: miniforge
             submodule_path: standards/miniforge
-          - repo: miniforge-ai/thesium-career
+          - repo: thesium-career
             submodule_path: standards/miniforge
-          - repo: miniforge-ai/thesium
+          - repo: thesium
             submodule_path: standards/miniforge
-          - repo: miniforge-ai/thesium-workflows
+          - repo: thesium-workflows
             submodule_path: standards/miniforge
-          - repo: miniforge-ai/thesium-app-foundation
+          - repo: thesium-app-foundation
             submodule_path: .standards
-          - repo: miniforge-ai/miniforge-control
+          - repo: miniforge-control
             submodule_path: .standards
 
     steps:
-      - uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          token: ${{ secrets.STANDARDS_DISPATCH_TOKEN }}
-          repository: ${{ matrix.repo }}
+          client-id: ${{ secrets.CI_BOT_WRITE_APPID }}
+          private-key: ${{ secrets.CI_BOT_WRITE_PEM }}
+          owner: miniforge-ai
+          repositories: ${{ matrix.repo }}
+          permission-contents: write
+
+      - name: Send standards-updated event
+        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          repository: miniforge-ai/${{ matrix.repo }}
           event-type: standards-updated
           client-payload: |
             {
