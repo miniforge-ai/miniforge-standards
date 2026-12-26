@@ -1,0 +1,11 @@
+# Dependabot checks once a month for new versions of the GitHub Actions
+# this repository's workflows use, and opens one pull request for them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
