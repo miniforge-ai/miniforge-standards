@@ -29,7 +29,7 @@ as a git submodule at `standards/miniforge/` in each repo.
 | Add user-facing strings | `foundations/localization` |
 | Build or review any UI (status, copy, color, layout) | `foundations/ui-restraint` |
 | Replace a magic number or string | `foundations/named-constants` |
-| Decide between code default and EDN config | `foundations/config-as-data` |
+| Decide between code default and config file | `foundations/config-as-data` |
 | Remove or refactor old code | `foundations/no-dead-code` |
 | Decide whether to write a comment (WHY, not WHAT) | `foundations/self-documenting-code` |
 | Decide how much to document / where docs live (schemas, length, narrative) | `documentation/documentation-discipline` |

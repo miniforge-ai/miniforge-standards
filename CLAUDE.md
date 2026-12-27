@@ -31,7 +31,7 @@ Project-specific rules go in a local `project/` directory alongside `standards/m
 | Add user-facing strings | `foundations/localization` |
 | Build or review any UI (status, copy, color, layout) | `foundations/ui-restraint` |
 | Replace a magic number or string | `foundations/named-constants` |
-| Decide between code default and EDN config | `foundations/config-as-data` |
+| Decide between code default and config file | `foundations/config-as-data` |
 | Remove or refactor old code | `foundations/no-dead-code` |
 | Decide whether to write a comment (WHY, not WHAT) | `foundations/self-documenting-code` |
 | Decide how much to document / where docs live (schemas, length, narrative) | `documentation/documentation-discipline` |
@@ -173,7 +173,7 @@ meta/
   004      Validation Boundaries (schemas at interfaces/external only)
   005      Exceptions as data (anomalies in flow; throw only at absolute boundaries)
   006      Named Constants (no magic numbers/strings; intent-bearing named constant + explanatory comment or docstring)
-  007      Config as Data (operational values in .edn with Malli schema; defaults in code)
+  007      Config as Data (operational values in a config file with a schema, EDN and Malli in Clojure; defaults in code)
   008      No Dead Code (delete obsolete code in the same change; no legacy shims without removal plan)
   009      Self-Documenting Code (code is the artifact; comment WHY not WHAT; document the public boundary, keep impl light; headers + docstrings exempt)
   010      Simple Made Easy

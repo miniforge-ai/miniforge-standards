@@ -3,7 +3,7 @@ dewey: "007"
 description: Configuration is data — operational values live in config files, not as embedded literals in code, and never as runtime constructions of the configuration shape
 alwaysApply: true
 enforcement.action: hard-halt
-enforcement.message: "Operator-tunable value hardcoded in code. Timeouts, retries, sizes, endpoints and similar operational values belong in a config file with a schema/validation layer appropriate for the project's language (EDN+Malli for Clojure, TOML/JSON+serde for Rust, TOML/YAML+Pydantic for Python, plist/JSON for Swift); keep a named constant only as the silent-config fallback, resolved through a config lookup."
+enforcement.message: "Operator-tunable value hardcoded in code. Timeouts, retries, sizes, endpoints and similar operational values belong in a config file with a schema/validation layer appropriate for the project's language (EDN+Malli for Clojure, TOML/JSON+serde for Rust, TOML/YAML+Pydantic for Python, plist/JSON for Swift, YAML for Rails); keep a named constant only as the silent-config fallback, resolved through a config lookup."
 ---
 
 # Configuration is Data (ALWAYS)
@@ -30,6 +30,7 @@ The Clojure examples below use EDN + Malli. The same principle applies in every 
 | Rust | TOML or JSON | `serde` + validation crate (e.g., `validator`) |
 | Python | TOML or YAML | Pydantic |
 | Swift | plist or JSON | `Codable` with validation |
+| Ruby on Rails | YAML under `config/` | one schema at load (`languages/ruby-rails`, 280) |
 
 ```clojure
 ;; BAD — operational policy embedded in code; the per-backend table
