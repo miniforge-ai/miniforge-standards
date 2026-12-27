@@ -116,13 +116,13 @@ In Clojure, use Malli:
   (-> (slurp path) edn/read-string (validate ConfigSchema)))
 ```
 
-In Rust, use `serde` to deserialize directly into a typed struct and add field-level validation at the boundary:
+In Rust, use `serde` to deserialize directly into a typed struct whose field types carry the constraints (`NonZeroU64` refuses zero), and add field-level validation at the boundary for the rest:
 
 ```rust
 #[derive(Debug, Deserialize)]
 struct AgentConfig {
-    stream_gap_threshold_ms: u64,
-    check_interval_ms: u64,
+    stream_gap_threshold_ms: NonZeroU64,
+    check_interval_ms: NonZeroU64,
     allowed_failover_backends: Vec<String>,
 }
 ```
@@ -131,8 +131,8 @@ In Python, use Pydantic:
 
 ```python
 class AgentConfig(BaseModel):
-    stream_gap_threshold_ms: int = 90000
-    check_interval_ms: int = 5000
+    stream_gap_threshold_ms: PositiveInt = 90000
+    check_interval_ms: PositiveInt = 5000
     allowed_failover_backends: list[str] = []
 ```
 
