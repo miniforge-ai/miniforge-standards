@@ -171,7 +171,7 @@ Microinteractions bridge action and confirmation. Every user-initiated action sh
 ### Overlays
 
 - Use **progressive blur** (backdrop-filter: blur) behind modals and sheets for context preservation.
-- Glassmorphism (frosted glass surfaces): effective for depth signaling in modern UIs; overuse flattens the effect. Reserve for top-level overlays and prominent floating panels.
+- Frosted-glass surfaces: only for top-level overlays and floating panels, where they signal depth. Never on inline content, cards or data views.
 
 ---
 
@@ -206,15 +206,19 @@ These are non-negotiable minimums, not optional polish.
 
 ---
 
-## 10. Design Trends: Current Context (2026)
+## 10. Restraint and Truthful Status
 
-Use trends as tools, not mandates. Apply when they serve the content; abandon when they fight it.
+Every element must say what it lets the user understand or do. The checklist
+is `foundations/ui-restraint.mdc` (dewey 060), which agents receive for UI
+files. In short:
 
-| Trend | When it works | When to skip |
-|---|---|---|
-| **Glassmorphism 2.0** | Top-level overlays, floating panels, premium/modern product feel | Dense data tables, small UI chrome, low-power contexts |
-| **Archival Index** | Information-dense views with many data types; research/reference interfaces | Simple task-focused flows |
-| **Microinteractions** | Any user-facing action with a meaningful result | Background/system operations the user didn't trigger |
+- Show only measured status. Trends name their comparison window. Sample data
+  appears only to preview a locked or empty feature, labeled as an example.
+- Locked features stay visible: real structure and the user's own inputs, with
+  the purchased outputs dimmed.
+- No slogans, implementation leakage, emoji labels or uppercase eyebrows.
+- One accent color with a documented source. No decorative gradients, glows or
+  shadows. Lists are lists, not card grids.
 
 ---
 

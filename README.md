@@ -21,7 +21,7 @@ that declares its category (`dewey`), description, and applicability.
 |-------|----------|----------|
 | 000-099 | Foundations | Stratified design, layered architecture, Simple Made Easy, code quality |
 | 100-199 | Tools | Linters, formatters, build tools |
-| 200-299 | Languages | Clojure, Python, Rust, Swift |
+| 200-299 | Languages | Clojure, Python, Rust, Swift, Ruby |
 | 300-399 | Frameworks | Polylith, Kubernetes |
 | 400-499 | Testing | Test conventions and quality bars |
 | 500-599 | Operations | CI/CD, monitoring, security |
@@ -68,7 +68,9 @@ git commit -m "chore: bump standards/miniforge"
 ## How rules are organized
 
 Rules live at the repo root in category folders (`foundations/`,
-`languages/`, `frameworks/`, `testing/`, `workflows/`, `project/`, `meta/`).
+`languages/`, `frameworks/`, `testing/`, `documentation/`, `workflows/`,
+`project/`, `meta/`). Design guidance (UX) lives in `design/` as plain
+Markdown without frontmatter.
 The Dewey code lives in the file's frontmatter, not in its filename or path
 — this lets us renumber, reorganize, or add intermediate codes without
 breaking links.
@@ -79,7 +81,7 @@ A rule looks like this:
 ---
 dewey: "002"
 description: ACTION when TRIGGER to OUTCOME
-globs: **/*.clj
+globs: "**/*.clj"
 alwaysApply: true
 ---
 
