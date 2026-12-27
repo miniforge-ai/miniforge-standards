@@ -10,8 +10,10 @@ as a git submodule at `standards/miniforge/` in each repo.
 2. **Before branching** — consult `workflows/git-branch-management`
 3. **Before committing** — follow `workflows/pre-commit-discipline` (CRITICAL)
 4. **Before opening a PR** — follow `workflows/pr-layering` and `workflows/pr-documentation`
-5. **When creating a new rule** — follow `meta/rule-format` with Dewey frontmatter
-6. **When in doubt** — apply `foundations/stratified-design` and `foundations/simple-made-easy`
+5. **Before pushing a PR** — review the diff per `workflows/code-review-rigor` (CRITICAL)
+6. **Before merging a PR** — pass every gate in `workflows/pr-merge-gate`
+7. **When creating a new rule** — follow `meta/rule-format` with Dewey frontmatter
+8. **When in doubt** — apply `foundations/stratified-design` and `foundations/simple-made-easy`
 
 ## Quick Reference
 
@@ -25,6 +27,7 @@ as a git submodule at `standards/miniforge/` in each repo.
 | Know where to put validation | `foundations/validation-boundaries` |
 | **Propagate errors as values; throw only at absolute boundaries** | **`foundations/exceptions-as-data`** (CRITICAL) |
 | Add user-facing strings | `foundations/localization` |
+| Build or review any UI (status, copy, color, layout) | `foundations/ui-restraint` |
 | Replace a magic number or string | `foundations/named-constants` |
 | Decide between code default and EDN config | `foundations/config-as-data` |
 | Remove or refactor old code | `foundations/no-dead-code` |
@@ -53,6 +56,8 @@ as a git submodule at `standards/miniforge/` in each repo.
 | Write browser JavaScript | `languages/javascript` |
 | Write CSS | `languages/css` |
 | Write HTML | `languages/html` |
+| Write Ruby or Rails code | `languages/ruby-rails` |
+| Structure a Ruby file with Layer headings (stratified) | `languages/ruby-stratified-files` |
 | Work with Polylith | `frameworks/polylith` |
 | Compose Polylith bricks / validate workspace | `frameworks/polylith-composition` |
 | Use the Polylith CLI tool | `frameworks/polylith-tool` |
@@ -67,6 +72,7 @@ as a git submodule at `standards/miniforge/` in each repo.
 | **Review a PR before push** | **`workflows/code-review-rigor`** (CRITICAL — happy-path trace, bootstrap order, default-value scrutiny, compile-test claims, intent over symptoms, refactor-not-exempt) |
 | Use git worktrees | `workflows/git-worktrees` |
 | Plan a PR | `workflows/pr-layering` |
+| **Merge a PR** | **`workflows/pr-merge-gate`** (four gates on the current head; no drafts; post-merge comments fixed in a follow-up PR; the owning session merges) |
 | Document a PR | `workflows/pr-documentation` |
 | Version a release | `workflows/datever` |
 | Add a build / launch / package / sign / notarize / embed / lint / test / deploy / dev-loop task | `workflows/bb-over-shell` — a bb task in `bb.edn`; **never** a new `.sh` or `.py` beyond a thin bb-invoking shim |
@@ -102,10 +108,11 @@ standards/miniforge/                     # submodule root in consuming repos
 │   ├── runtime-require-rootless.mdc       # dewey: "031"  alwaysApply: true
 │   ├── runtime-restrict-host-mounts.mdc   # dewey: "032"  alwaysApply: true
 │   ├── runtime-require-image-digest-pin.mdc # dewey: "033"  alwaysApply: true
-│   └── localization.mdc                 # dewey: "050"  alwaysApply: true
+│   ├── localization.mdc                 # dewey: "050"  alwaysApply: true
+│   └── ui-restraint.mdc                 # dewey: "060"  globs: UI files
 ├── languages/
-│   ├── clojure.mdc                      # dewey: "210"  alwaysApply: true
-│   ├── clojure-exception-handling.mdc   # dewey: "211"  alwaysApply: true
+│   ├── clojure.mdc                      # dewey: "210"  globs: clj/cljc
+│   ├── clojure-exception-handling.mdc   # dewey: "211"  globs: clj/cljc
 │   ├── clojure-no-requiring-resolve.mdc # dewey: "212"  globs: clj/cljc
 │   ├── python.mdc                       # dewey: "220"
 │   ├── python-stratified-components.mdc # dewey: "221"
@@ -120,7 +127,9 @@ standards/miniforge/                     # submodule root in consuming repos
 │   ├── swift-stratified-files.mdc       # dewey: "241"
 │   ├── javascript.mdc                   # dewey: "250"
 │   ├── css.mdc                          # dewey: "260"
-│   └── html.mdc                         # dewey: "270"
+│   ├── html.mdc                         # dewey: "270"
+│   ├── ruby-rails.mdc                   # dewey: "280"
+│   └── ruby-stratified-files.mdc        # dewey: "281"
 ├── frameworks/
 │   ├── polylith.mdc                     # dewey: "310"
 │   ├── polylith-composition.mdc         # dewey: "311"
@@ -142,6 +151,7 @@ standards/miniforge/                     # submodule root in consuming repos
 │   ├── code-review-rigor.mdc            # dewey: "720"  alwaysApply: true
 │   ├── pr-documentation.mdc             # dewey: "721"  alwaysApply: true
 │   ├── pr-layering.mdc                  # dewey: "722"  alwaysApply: true
+│   ├── pr-merge-gate.mdc                # dewey: "723"  alwaysApply: true
 │   ├── git-worktrees.mdc                # dewey: "725"  alwaysApply: true
 │   ├── datever.mdc                      # dewey: "730"
 │   └── bb-over-shell.mdc                # dewey: "740"
@@ -160,7 +170,8 @@ These files live in `design/` and are not Dewey-indexed rules — they are
 UX/design guidelines consumed by agents building product UI. (They are not
 listed in the Rules Catalog tree above.) They are not in `.mdc` format and are
 not auto-injected into prompts; **load them
-explicitly when designing or reviewing any user-facing surface.**
+explicitly when designing or reviewing any user-facing surface.** Their
+checklist, `foundations/ui-restraint` (dewey 060), is injected for UI files.
 
 | File | Scope |
 |------|---------|
@@ -174,7 +185,7 @@ explicitly when designing or reviewing any user-facing surface.**
 |-------|----------|
 | 000-099 | Foundations — architecture, design philosophy, code quality |
 | 100-199 | Tools — linters, formatters, build tools |
-| 200-299 | Languages — Clojure, Python, JS/TS, Rust, Swift |
+| 200-299 | Languages — Clojure, Python, JS/TS, Rust, Swift, Ruby |
 | 300-399 | Frameworks — Polylith, K8s, web, databases |
 | 400-499 | Testing — unit, integration, E2E, code review |
 | 500-599 | Operations — CI/CD, monitoring, security |

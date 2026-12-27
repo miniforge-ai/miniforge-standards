@@ -47,10 +47,11 @@ Dewey codes live in frontmatter (`dewey: "NNN"`), not filenames or paths.
 │   ├── runtime-require-rootless.mdc          # dewey: "031"  alwaysApply: true
 │   ├── runtime-restrict-host-mounts.mdc      # dewey: "032"  alwaysApply: true
 │   ├── runtime-require-image-digest-pin.mdc  # dewey: "033"  alwaysApply: true
-│   └── localization.mdc                      # dewey: "050"  alwaysApply: true
+│   ├── localization.mdc                      # dewey: "050"  alwaysApply: true
+│   └── ui-restraint.mdc                      # dewey: "060"  globs: UI files
 ├── languages/
-│   ├── clojure.mdc                      # dewey: "210"  alwaysApply: true
-│   ├── clojure-exception-handling.mdc   # dewey: "211"  alwaysApply: true
+│   ├── clojure.mdc                      # dewey: "210"  globs: clj/cljc
+│   ├── clojure-exception-handling.mdc   # dewey: "211"  globs: clj/cljc
 │   ├── clojure-no-requiring-resolve.mdc # dewey: "212"  globs: clj/cljc
 │   ├── python.mdc                       # dewey: "220"
 │   ├── python-stratified-components.mdc # dewey: "221"
@@ -65,7 +66,9 @@ Dewey codes live in frontmatter (`dewey: "NNN"`), not filenames or paths.
 │   ├── swift-stratified-files.mdc       # dewey: "241"
 │   ├── javascript.mdc                   # dewey: "250"
 │   ├── css.mdc                          # dewey: "260"
-│   └── html.mdc                         # dewey: "270"
+│   ├── html.mdc                         # dewey: "270"
+│   ├── ruby-rails.mdc                   # dewey: "280"
+│   └── ruby-stratified-files.mdc        # dewey: "281"
 ├── frameworks/
 │   ├── polylith.mdc                     # dewey: "310"
 │   ├── polylith-composition.mdc         # dewey: "311"
@@ -87,6 +90,7 @@ Dewey codes live in frontmatter (`dewey: "NNN"`), not filenames or paths.
 │   ├── code-review-rigor.mdc            # dewey: "720"  alwaysApply: true
 │   ├── pr-documentation.mdc             # dewey: "721"  alwaysApply: true
 │   ├── pr-layering.mdc                  # dewey: "722"  alwaysApply: true
+│   ├── pr-merge-gate.mdc                # dewey: "723"  alwaysApply: true
 │   ├── git-worktrees.mdc                # dewey: "725"  alwaysApply: true
 │   ├── datever.mdc                      # dewey: "730"
 │   └── bb-over-shell.mdc                # dewey: "740"
@@ -108,7 +112,7 @@ Dewey codes live in frontmatter (`dewey: "NNN"`), not filenames or paths.
 | 003 | `result-handling` | ✓ | succeeded?/failed? predicates; schema constructors; factory functions for any repeated map shape (event envelopes, task records, etc.) |
 | 004 | `validation-boundaries` | ✓ | Schemas at interface/external boundaries only |
 | 005 | `exceptions-as-data` | ✓ | Anomalies as data in flows; throw only at absolute boundaries |
-| 006 | `named-constants` | ✓ | No magic numbers / magic strings; every meaningful literal extracted to a `def` with an intent-bearing docstring |
+| 006 | `named-constants` | ✓ | No magic numbers / magic strings; every meaningful literal extracted to a well-named constant with an explanatory comment or docstring |
 | 007 | `config-as-data` | ✓ | Operational config lives in `.edn` files with a Malli schema; code holds only fallback defaults |
 | 008 | `no-dead-code` | ✓ | Delete unused code in the change that obsoletes it; no commented-out blocks, no `_legacy` shims without an explicit removal plan |
 | 009 | `self-documenting-code` | ✓ | Code is the artifact; comments explain WHY when non-obvious, never restate WHAT; self-document first; document the public boundary (interface), keep impl light (headers + docstrings exempt) |
@@ -121,13 +125,14 @@ Dewey codes live in frontmatter (`dewey: "NNN"`), not filenames or paths.
 | 032 | `runtime-restrict-host-mounts` | ✓ | Review host bind mounts outside an allowlist |
 | 033 | `runtime-require-image-digest-pin` | ✓ | Reject execution plans whose `:image-digest` is not `sha256:<64-hex>` |
 | 050 | `localization` | ✓ | No raw strings in any emitted output; user-facing → en-US.edn, system-facing → system.edn; msg/t lookup always |
+| 060 | `ui-restraint` |  | UI files: only measured status, labeled sample data, visible locked features; no slogans, leakage, emoji labels, eyebrows, decorative gradients or card walls |
 
 ### languages/
 
 | Dewey | File | Always | Description |
 |-------|------|--------|-------------|
-| 210 | `clojure` | ✓ | Polylith + per-file stratified design, map access patterns |
-| 211 | `clojure-exception-handling` | ✓ | Prefer slingshot `try+` / `throw+` (strict superset of `try`); plain `try` allowed in three narrow cases (no-slingshot-dep leaf catch, leaf inside `try+`, REPL/`(comment …)`) |
+| 210 | `clojure` | clj/cljc | Polylith + per-file stratified design, map access patterns |
+| 211 | `clojure-exception-handling` | clj/cljc | Prefer slingshot `try+` / `throw+` (strict superset of `try`); plain `try` allowed in three narrow cases (no-slingshot-dep leaf catch, leaf inside `try+`, REPL/`(comment …)`) |
 | 212 | `clojure-no-requiring-resolve` | clj/cljc | BLOCKING (`enforcement.action: hard-halt`): no `requiring-resolve` — use a direct `(:require …)`, fix load-order/design instead of lazy-resolving |
 | 220 | `python` |  | Poetry, functional Python |
 | 221 | `python-stratified-components` |  | Package = component: `interface.py` only surface, explicit-state functions, `@stratum(n)` monotonic ≤3 strata, flat leaves, DAG-among-impl-modules → extract component |
@@ -143,6 +148,8 @@ Dewey codes live in frontmatter (`dewey: "NNN"`), not filenames or paths.
 | 250 | `javascript` |  | Browser JS — sparse use, no globals, ES modules, no inline handlers, safe DOM |
 | 260 | `css` |  | Design tokens, semantic class names, shallow selectors, accessible focus |
 | 270 | `html` |  | Semantic elements, buttons-vs-links, labelled forms |
+| 280 | `ruby-rails` |  | Thin controllers, services returning results, record-only callbacks, rescue at boundaries only, `fetch` defaults, reversible migrations |
+| 281 | `ruby-stratified-files` |  | `# ---- Layer N` headings (≥4 dashes) per file; method calls strictly upward-from-caller, vocabulary refs ≤ own layer; ≤3 layers/file; `private def` per method; framework shells exempt; review-enforced (no Ruby linter yet) |
 
 ### frameworks/
 
@@ -186,6 +193,7 @@ For security guidance today, consult `foundations/runtime-*.mdc` (dewey 030–03
 | 720 | `code-review-rigor` | ✓ | Adversarial PR-review obligations — happy-path trace, bootstrap order, default-value scrutiny, compile-test fact-claims, intent over symptoms, refactor-not-exempt |
 | 721 | `pr-documentation` | ✓ | Living PR docs in `docs/pull-requests/` |
 | 722 | `pr-layering` | ✓ | Stratified PR DAG; <400 lines; independently mergeable |
+| 723 | `pr-merge-gate` | ✓ | Merge only after adversarial review, standards review, a closed comment/fix cycle and green CI on the current head; the owning session merges |
 | 725 | `git-worktrees` | ✓ | Parallel workflows with worktrees, operator multi-loop |
 | 730 | `datever` |  | Date-based versioning strategy |
 | 740 | `bb-over-shell` |  | Automation MUST be bb tasks; no .sh or .py scripts beyond a thin bb-invoking shim |
@@ -208,7 +216,8 @@ For security guidance today, consult `foundations/runtime-*.mdc` (dewey 030–03
 These files live in `design/` and are not Dewey-indexed rules — they are
 UX/design guidelines consumed by agents building product UI. They are not
 in the `.mdc` format and are not auto-injected into prompts; load them
-explicitly when designing or reviewing any user-facing surface.
+explicitly when designing or reviewing any user-facing surface. Their
+checklist, `foundations/ui-restraint` (dewey 060), is injected for UI files.
 
 | File | Scope |
 |------|-------|

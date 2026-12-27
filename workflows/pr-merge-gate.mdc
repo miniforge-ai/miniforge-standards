@@ -1,0 +1,107 @@
+---
+dewey: "723"
+description: Merge a PR only after adversarial review, standards review, a closed comment/fix cycle and green CI on its current head; the owning session then merges it
+alwaysApply: true
+---
+
+# PR Merge Gate (ALWAYS)
+
+## Agent behavior
+
+Open every PR ready for review, never as a draft. If a PR is a draft, mark it
+ready for review so Copilot reviews it. A PR merges only when all four gates
+below pass on its current head. When they do, the session that owns the PR
+squash-merges it without waiting for the operator. Green CI plus a clean
+Copilot review is not enough on its own.
+
+## Context
+
+- Applies to every PR in every repository that consumes these standards.
+- The owning session is the one that opened the PR, or the one the operator
+  handed it to.
+- A draft adds a manual step for the operator, and automatic Copilot review
+  skips drafts.
+
+## Requirements
+
+### The four gates, all on the PR's current head
+
+1. **Adversarial review**: every obligation in `workflows/code-review-rigor`
+   (dewey 720). Fix every gap it finds.
+2. **Standards review**: every rule in these standards that applies to the
+   diff, each read in full. Start from `index.mdc`. A pattern grep is not a
+   review. Fix every gap it finds.
+3. **Comment/fix cycle**: Copilot reviews the current head. If Copilot is not
+   reviewing, for whatever reason, an adversarial subagent reviews the current
+   head instead. Every comment on the PR is fixed or answered: a review
+   comment on its thread, which is then resolved; a top-level PR comment with
+   a reply on the PR.
+4. **CI** green: fix every break and every warning, and clear merge conflicts
+   with the base branch.
+
+### Timing
+
+- Gates 1 and 2 run before the PR opens and again before every later push, on
+  the commits being pushed.
+- After a push, re-request Copilot's review (or rerun the subagent review) so
+  gate 3 covers the new head.
+- A merge of the base branch into the PR is a new head: gates 3 and 4 run on it.
+
+### After merge
+
+Comments that arrive after the PR merges get the same fix-or-answer handling
+as gate 3. Any fix they need lands in a follow-up PR, which passes the same
+four gates.
+
+### When a gate cannot pass
+
+- If gate 1 or 2 cannot be completed (the diff is too large to trace, or
+  context is missing), do not merge. Stop and ask the operator, as dewey 720
+  requires.
+- If CI is red because the base branch is red, the PR is not ready. Say so once
+  on the PR, name the fix if one exists, and merge the base in once it lands.
+
+### Comments that conflict with these standards
+
+When a review comment asks for something one of these rules forbids (for
+example, restoring a function arity no caller uses, against `no-dead-code`),
+do not change the code. Answer the thread yourself: say what you traced and
+which rule applies, then resolve it. A comment the trace confirms is fixed,
+whatever its severity label.
+
+### Delegation
+
+The owning session runs gates 1 and 2 itself. A subagent's review is an extra,
+independent pass there; its "clean" verdict is not a review on its own
+(dewey 720). In gate 3 a subagent stands in only for a missing Copilot review,
+and the owning session still fixes or answers each of its comments.
+
+### Scope
+
+Scope follows dewey 720: a typo-only or other trivial diff is exempt from
+gate 1. For a documentation-only PR, gate 1 means checking every factual claim
+against the repository.
+
+## Examples
+
+<example>
+A PR's CI is green and Copilot recommends approval, but no adversarial or
+standards review ran. The PR is not ready: run gates 1 and 2, fix what they
+find, push, re-request Copilot, and merge once all four pass on the new head.
+</example>
+
+<example>
+Copilot posts no review on a PR. The owning session runs an adversarial
+subagent on the current head, fixes or answers each comment it raises, and
+merges once all four gates pass.
+</example>
+
+<example type="invalid">
+Merging a PR because CI is green and Copilot raised nothing. Gates 1 and 2
+were skipped, and their findings ship to the base branch.
+</example>
+
+<example type="invalid">
+Merging with CI green but a new compiler warning in the logs, or leaving a
+draft PR as a draft and asking the operator to mark it ready and click merge.
+</example>

@@ -60,6 +60,15 @@ The Clojure examples below use EDN + Malli. The same principle applies in every 
                           (resolve-threshold config backend))))
 ```
 
+## Formats outside Clojure
+
+EDN is the format where the runtime reads it natively (Clojure, Babashka). In
+another runtime the rule is unchanged and only the file format differs: use the
+ecosystem's native data format, for example YAML under `config/` read through
+`Rails.application.config_for` (`languages/ruby-rails`, 280). The file stays
+data-only, one schema validates it at load, and code keeps only the named
+fallback default.
+
 ## EDN structure conventions (Clojure)
 
 - **Namespaced keys** (`:agent/stream-gap-threshold-ms`, not `:threshold-ms`) so configs can be merged across components without collision.

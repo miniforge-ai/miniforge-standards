@@ -1,7 +1,7 @@
 ---
 dewey: "210"
 description: Clojure Polylith + per-file stratified design
-alwaysApply: true
+alwaysApply: false
 globs:
   - "components/**/src/**/*.clj"
   - "components/**/src/**/*.cljc"
@@ -13,7 +13,7 @@ detection.mode: positive
 detection.pattern: '\(or \((:[a-zA-Z][a-zA-Z0-9?!_*+<>-]*)\s+([a-zA-Z][a-zA-Z0-9_-]*)\)\s+((?:nil|true|false|"[^"]*"|-?\d+(?:\.\d+)?|\[\]|\{\}|:[a-zA-Z][a-zA-Z0-9_-]*))\)'
 remediation.strategy: mechanical
 remediation.replacement: '(get $2 $1 $3)'
-remediation.autoFixable: true
+remediation.autoFixable: false
 remediation.excludePathContains:
   - "server/"
 remediation.excludeCurrentContains:
@@ -35,11 +35,19 @@ remediation.excludeCurrentContains:
 
 ## Polylith stability tagging (ALWAYS)
 
-- Create stable tags **only after verification** (E2E tests + dogfooding runs), **not on every merge**.
-- Tag format: `git tag -a stable-YYYYMMDD -m "Stable: <milestone description>"`
-- Stable tags tell `poly info` which components have changed since last verified state.
-- Without stable tags, `poly info` shows all components as changed (since initial commit).
-- See **N1-architecture.md § 4.2.2** for complete tagging guidelines and verification checklist.
+Follow Polylith's [tagging guide](https://github.com/polyfy/polylith/blob/master/doc/tagging.adoc).
+
+- A commit is **stable** when the whole workspace is valid: all code compiles, all tests pass
+  and `poly check` succeeds. Never tag a commit that has not passed all three.
+- **CI tags every main-branch commit that passes**, under a name no one else uses: `stable-` plus the
+  branch name or a build identifier.
+- People MAY add their own `stable-` tags, on commits that meet the same bar.
+- Anchor the pattern in `workspace.edn`: `:tag-patterns {:stable "^stable-.*"}`. Poly searches for it
+  inside each tag and branch name on a commit, so without `^` a branch named `fix/stable-x` can match.
+- `poly info`, `poly diff` and `poly test` compare with the newest stable tag behind `HEAD`. With no tag,
+  they compare with the first commit and report every brick as changed.
+- A stable tag approves nothing for release. Release tags (`v*`) carry the release's own checks.
+- In miniforge, see **N1-architecture.md § 4.2.2**.
 
 ## Per-file stratified design (ALWAYS)
 
@@ -145,10 +153,10 @@ When a file exceeds 3 layers:
 - **Prefer `(get m k default)` over `(or (:k m) default)`**
 
   ```clojure
-  ;; BAD — silently returns default for any falsy value (false, 0, "")
+  ;; BAD — silently returns the default when the value is false (only nil and false are falsy in Clojure; 0 and "" are truthy)
   (or (:timeout opts) 5000)
 
-  ;; GOOD — explicit default, survives falsy values
+  ;; GOOD — explicit default, applies only when the key is absent, so a false value survives
   (get opts :timeout 5000)
   ```
 

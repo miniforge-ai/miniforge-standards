@@ -131,8 +131,8 @@ actually needs.
 | `alwaysApply` | boolean | `true` — inject rule into every agent prompt regardless of file context. Use for universal principles (stratified design, result handling, etc.). `false` — explicit opt-out (rare; most rules without `alwaysApply` simply omit it). |
 | `globs` | string or list | Path patterns scoping the rule to matching files. Use when the rule is language- or file-type-specific. A rule with neither `alwaysApply: true` nor `globs` is effectively never injected. |
 
-Rules may carry both `alwaysApply: true` and `globs` (e.g. `languages/clojure.mdc`
-combines universal injection with a glob that helps IDE tooling narrow context).
+Language-specific rules (e.g. `languages/clojure.mdc`) use `globs` without `alwaysApply: true`
+so they are only injected when matching files are in context.
 
 ### Automated-fix fields (optional)
 
@@ -141,8 +141,10 @@ has a mechanical fix that can be applied programmatically.
 
 | Field | Type | Description |
 |-------|------|-------------|
+| `excludeGlobs` | list | Path patterns that the runner and pack-derived gates skip even when `globs` match. Use it for a carve-out the rule text names, such as fixtures. Editors that inject rules by `globs` ignore it. |
 | `detection.mode` | `positive` \| `negative` | `positive` — flag matches; `negative` — flag absences. |
 | `detection.pattern` | string | Regex the runner applies against file content. |
+| `detection.multiline` | `true` \| `false` | `true` matches the pattern against the whole file instead of each line, so it can span lines. A runner without whole-file matching applies it per line. Default `false`. |
 | `detection.emailPattern` | string | Secondary regex (e.g. for copyright checks). |
 | `enforcement.action` | `hard-halt` \| `require-approval` \| `warn` \| `audit` | How a pack-derived gate treats a violation. `hard-halt` **blocks** (fails the gate); the others are non-blocking (recorded / surfaced). Omit to default — `warn` for `alwaysApply` rules, `audit` for advisory ones. A blocking rule compiles at `:major` severity or higher. |
 | `enforcement.message` | string | Override the default `"Standard: <title>"` violation message. |
@@ -211,7 +213,7 @@ under review.
 2. Provide concise positive and negative example of rule application in practice
 3. Optimize for AI context window efficiency
 4. Remove any non-essential or redundant information
-5. Use standard glob patterns without quotes (e.g., *.js, src/**/*.ts)
+5. Quote glob patterns in frontmatter (e.g., `"**/*.js"`, `"src/**/*.ts"`); unquoted patterns starting with `*` or `{` are invalid YAML
 
 ## AI Context Efficiency
 

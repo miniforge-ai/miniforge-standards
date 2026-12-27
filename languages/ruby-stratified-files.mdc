@@ -1,0 +1,133 @@
+---
+dewey: "281"
+description: Structure Ruby files with Layer headings when adding or refactoring Ruby to keep per-file strata explicit
+globs:
+  - "**/*.rb"
+---
+
+# Ruby Stratified Files
+
+Ruby mirror of the Layer-heading discipline in `languages/clojure` (210),
+`languages/rust-stratified-modules` (236) and `languages/swift-stratified-files`
+(241). Complements `languages/ruby-rails` (280): 280 governs which FILE a piece
+of logic belongs in (controller → service → model → value object); this rule
+governs the strata WITHIN a file. Applies `foundations/stratified-design` (001)
+at file granularity.
+
+## Marker
+
+```ruby
+# ------------------------------------------------------------------ Layer 0
+private def line_total(line)
+  line.quantity * line.unit_price
+end
+
+# ------------------------------------------------------------------ Layer 1
+def subtotal(invoice)
+  invoice.lines.sum { |line| line_total(line) }
+end
+```
+
+- Comment heading: `#`, optional whitespace, ≥4 dashes, then `Layer N` — the
+  Clojure/Rust/Swift convention with Ruby's comment character. Minimal
+  canonical form: `# ---- Layer 0`; longer dash runs are purely visual.
+- Layer 0 is the file's vocabulary: constants, value objects, pure helpers.
+  Each higher layer is a small language over the ones below.
+- **Calls are strict**: a method that calls a same-file method sits in a
+  strictly higher layer than its callee.
+- **Vocabulary is lenient**: a reference to a same-file constant or value
+  object is legal at the referencer's own layer and below; only upward
+  references violate.
+- Headings strictly ascend down the file; **≤3 layers per file**. A fourth band
+  is the signal to split the file, never to flatten real strata into three.
+- **The heading must be true.** A heading over methods that mix levels of
+  abstraction is decoration; extract the lower-level work into its own method
+  at the right layer, or omit the heading.
+
+## What layering governs in Ruby
+
+The unit is the method definition inside one class or module body, plus the
+constants and value objects that body defines. The enclosing `module` and
+`class` lines are containers, not definitions; the first heading goes inside
+the body.
+
+- **Headings fix the order, so visibility is per method.** Write `private def`
+  on each private method. A bare `private` section forces public methods above
+  private ones, which inverts the strata. In `.rubocop.yml`, set
+  `Style/AccessModifierDeclarations` to `EnforcedStyle: inline` for stratified
+  paths; its default (`group`) rejects `private def`.
+- **Pure logic lives in stateless methods**: `module_function` modules, or
+  methods that read only their arguments. They sit in the lowest layers.
+- **The public entry point sits in the top layer**, at the bottom of the file.
+  For a service (280) that is `call`.
+- **Framework shells carry no headings**: controllers, models, jobs, mailers,
+  migrations and config files are declaration DSL plus delegation. 280 keeps
+  them thin; when one grows a second level of abstraction, move that logic to a
+  service or query object and stratify it there.
+- A file with one level of abstraction (a value object, a one-method service
+  with no helpers) needs no headings.
+
+## Enforcement
+
+Review. [`stratum-lint`](https://github.com/miniforge-ai/stratum-lint) has no
+Ruby implementation. The heading grammar and the semantics above match its
+shared code table (SL001 upward reference, SL002 non-monotonic headings, SL003
+layer budget, SL004 definition before the first heading, SL008 same-layer
+call), so a Ruby linter can adopt them unchanged.
+
+## Examples
+
+<example>
+  Good — vocabulary at the bottom of the DAG, entry point in the top layer:
+
+  ```ruby
+  # frozen_string_literal: true
+
+  module Invoices
+    class Total
+      # ---------------------------------------------------------------- Layer 0
+      private def line_total(line)
+        line.quantity * line.unit_price
+      end
+
+      # ---------------------------------------------------------------- Layer 1
+      private def subtotal(invoice)
+        invoice.lines.sum { |line| line_total(line) }
+      end
+
+      # ---------------------------------------------------------------- Layer 2
+      def call(invoice)
+        Result.success(subtotal(invoice))
+      end
+    end
+  end
+  ```
+</example>
+
+<example type="invalid">
+  ```ruby
+  # BAD — same-layer call: subtotal must sit strictly above line_total
+  # ---------------------------------------------------------------- Layer 0
+  private def line_total(line)
+    line.quantity * line.unit_price
+  end
+
+  private def subtotal(invoice)
+    invoice.lines.sum { |line| line_total(line) }
+  end
+
+  # BAD — bare `private` section puts the entry point above its helpers,
+  # so `call` in Layer 0 references `subtotal` in Layer 1 (upward reference)
+  # ---------------------------------------------------------------- Layer 0
+  def call(invoice)
+    Result.success(subtotal(invoice))
+  end
+
+  private
+
+  # ---------------------------------------------------------------- Layer 1
+  def subtotal(invoice)
+    invoice.lines.sum { |line| line.quantity * line.unit_price }
+  end
+  ```
+</example>
