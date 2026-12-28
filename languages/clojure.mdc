@@ -370,16 +370,21 @@ a test obscures the contract the test is meant to pin.
 
 ## Agent behavior
 
-When creating/editing a namespace:
+When creating or editing a namespace:
 
-1) Insert/maintain **Layer 0/1/2** headings and keep them **monotonic increasing** (0 → 1 → 2).
-2) Keep **pure helpers** and external calls that are side-effect free in **Layer 0**.
-3) Put orchestration that **only depends on Layer 0** in **Layer 1**, and so on.
-4) If you cross 3 layers, **propose a split** using the namespace splitting strategy above.
-   - **Exception**: Pure interface files (pass-throughs only) are not bound by the 3-layer maximum
-   - However, if an interface has >5 layers, consider if the component should be split into smaller components
-5) Ensure the last top-level form is a single `(comment …)` block with quick REPL samples.
-6) For cross-component calls, target `...<other>.interface` — and surface a fix if `.core` is used.
+1. Keep each inline expression to one line: an anonymous function, a `let`
+   binding's value, a `cond`/`case`/`condp` arm, a value in a map literal.
+   Extract anything longer to a named `defn-`; compute a map value in a `let`
+   above the map.
+2. Hold `test/` namespaces to item 1. Test code is not exempt.
+3. Keep **Layer 0/1/2** headings in increasing order: pure helpers in
+   **Layer 0**, each function calling only its own or lower layers. A fourth
+   layer is the signal to **propose a split**.
+4. Pure interface files (pass-throughs only) are not bound by the 3-layer
+   maximum. An interface with more than 5 layers suggests splitting the
+   component into smaller ones.
+5. Ensure the last top-level form is a single `(comment …)` block with quick REPL samples.
+6. For cross-component calls, target `...<other>.interface` — and surface a fix if `.core` is used.
 
 ## Examples
 
