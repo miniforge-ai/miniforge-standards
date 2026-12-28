@@ -70,6 +70,7 @@ Manual validation:
 - Tests passed: clojure -M:poly test (exit code 0)
 - Linting passed: bb lint:clj (exit code 0)
 - Formatting passed: bb fmt:md (exit code 0)
+- Formatting passed: bb fmt:clj (exit code 0, in miniforge)
 
 Root cause: <what actually failed and why>
 Why bypass: <why fixing it isn't possible right now>

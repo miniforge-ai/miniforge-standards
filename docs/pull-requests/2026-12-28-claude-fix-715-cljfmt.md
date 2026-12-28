@@ -33,9 +33,13 @@ formatting by hand and skip Clojure formatting, and CI's
   Formatting check adds "in miniforge `bb fmt:clj` for staged Clojure
   files".
 
-The bypass commit-message example still shows only `bb fmt:md`: it is a
-generic example for every consuming repository, as its `clojure -M:poly
-test` line is. The frontmatter and the other bullets are unchanged.
+- The same file, the bypass commit-message example: its manual-validation
+  lines add `Formatting passed: bb fmt:clj (exit code 0, in miniforge)`,
+  so an agent that copies the example records the check condition 4
+  requires (`meta/rule-format`: example code is normative and must agree
+  with the rule).
+
+The frontmatter and the other bullets are unchanged.
 
 ## Testing Plan
 
