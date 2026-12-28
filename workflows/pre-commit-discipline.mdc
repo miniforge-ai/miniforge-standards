@@ -11,7 +11,7 @@ alwaysApply: true
 
 The pre-commit hook runs:
 - **Linting** (clj-kondo for Clojure)
-- **Formatting** (markdownlint for Markdown)
+- **Formatting** (markdownlint for Markdown; in miniforge, cljfmt for Clojure as well)
 - **Tests** (the fast set `bb pre-commit` selects: in miniforge, a curated smoke set and Babashka compatibility
   checks; CI runs the wider suite)
 - **Email validation** (must use @miniforge.ai)
@@ -51,7 +51,7 @@ Use `git commit --no-verify` **ONLY** when **ALL** of these conditions are met:
 4. ✅ Manual validation confirms:
    - Tests pass: `clojure -M:poly test` (or equivalent)
    - Linting passes: `bb lint:clj` for staged Clojure files
-   - Formatting passes: `bb fmt:md` for staged Markdown files
+   - Formatting passes: `bb fmt:md` for staged Markdown files, and in miniforge `bb fmt:clj` for staged Clojure files
 5. ✅ You're committing to a feature branch (never bypass on main)
 6. ✅ CI will catch the issue if you're wrong
 
@@ -70,6 +70,7 @@ Manual validation:
 - Tests passed: clojure -M:poly test (exit code 0)
 - Linting passed: bb lint:clj (exit code 0)
 - Formatting passed: bb fmt:md (exit code 0)
+- Formatting passed: bb fmt:clj (exit code 0, in miniforge)
 
 Root cause: <what actually failed and why>
 Why bypass: <why fixing it isn't possible right now>
