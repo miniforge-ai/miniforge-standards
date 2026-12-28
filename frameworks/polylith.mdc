@@ -10,6 +10,19 @@ globs:
 
 # Polylith Architecture Best Practices
 
+## Agent behavior
+
+When adding or moving code or tests in a Polylith workspace:
+
+1. Put a test that runs in under 100 ms in its component
+   (`components/<name>/test/`), and a slower one in `projects/<name>/test/`.
+   A test with I/O, such as a database or git operations, usually belongs in
+   the project.
+2. Call another component through its `interface` namespace only, never its
+   internals.
+3. Give each component its own interface name. Fix `poly check` Error 106 by
+   renaming the interface, not by adding a profile.
+
 ## Component Structure
 
 - **Bases** - Entry points (CLI, servers, API gateways)
