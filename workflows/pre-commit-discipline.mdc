@@ -12,7 +12,8 @@ alwaysApply: true
 The pre-commit hook runs:
 - **Linting** (clj-kondo for Clojure)
 - **Formatting** (markdownlint for Markdown)
-- **Tests** (full test suite via `bb pre-commit`)
+- **Tests** (the fast set `bb pre-commit` selects: in miniforge, a curated smoke set and Babashka compatibility
+  checks; CI runs the wider suite)
 - **Email validation** (must use @miniforge.ai)
 
 Failures indicate **real problems** that must be fixed, not bypassed.
